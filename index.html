@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.0.0 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.0 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -93,15 +93,41 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min
 .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .model{background:rgba(255,255,255,.07);border:1px solid rgba(170,220,245,.14);border-radius:14px;padding:12px 14px}
 .model .k{color:var(--muted);font-size:.88em;font-weight:700}
-#map{height:460px;border-radius:14px;background:#0a3a57;z-index:1;direction:ltr}
-@media(max-width:640px){#map{height:380px}}
-.mapwrap{position:relative}
-#mapGuard{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(4,26,42,.28);border-radius:14px}
-#mapGuard button{background:rgba(6,36,56,.92);border:1px solid var(--line);border-radius:999px;padding:12px 26px;font-weight:700;font-size:1.05em;box-shadow:0 10px 34px rgba(0,0,0,.45)}
-.layerrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85em;margin-top:8px;flex-wrap:wrap}
-.legend .grad{flex:1;min-width:140px;height:10px;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#4ade80,#facc15,#fb923c,#f43f5e,#a855f7)}
-.leaflet-container{font-family:inherit}
+#map{height:600px;border-radius:14px;background:#07263d;z-index:1;direction:ltr;touch-action:pan-y}
+@media(max-width:640px){#map{height:520px}}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.mapwrap.big #map{height:84vh}
+#mapGuard{position:absolute;inset:0;z-index:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:64px;background:linear-gradient(180deg,transparent 62%,rgba(3,20,34,.45));touch-action:pan-y}
+#mapGuard button{background:rgba(6,36,56,.94);border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:12px 26px;font-weight:700;font-size:1.05em;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.layerrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.layerrow .spacer{flex:1}
+.mapctl{position:absolute;z-index:810;display:flex;gap:6px}
+.mapctl.tl{top:10px;left:10px}
+.mapctl.tr{top:10px;right:10px}
+.mapctl button{background:rgba(6,36,56,.92);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;min-height:42px;font-weight:700;font-size:.9em;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.mapctl button:hover{border-color:var(--accent)}
+#mapReadout{position:absolute;z-index:810;left:10px;bottom:34px;background:rgba(6,36,56,.92);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.88em;display:none;max-width:82%}
+#mapLoading{position:absolute;z-index:820;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,26,42,.45);font-weight:700}
+#mapLoading.show{display:flex}
+.timeline{display:none;align-items:center;gap:10px;margin-top:10px;direction:ltr}
+.timeline.show{display:flex}
+.timeline button{background:var(--accent);color:#20303c;border-radius:50%;width:44px;height:44px;min-height:44px;font-size:1.05em;font-weight:800;flex:0 0 auto}
+.timeline input[type=range]{flex:1;accent-color:var(--accent);height:36px}
+.timeline .ftime{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82em;margin-top:8px;direction:ltr}
+.legend .grad{flex:1;min-width:120px;height:10px;border-radius:99px}
+.legend .ticks{display:flex;justify-content:space-between;flex:1}
+.legendwrap{flex:1}
+.leaflet-container{font-family:inherit;background:#07263d}
+.leaflet-bar a{background:rgba(6,36,56,.94);color:var(--ink);border-color:var(--line);width:40px;height:40px;line-height:40px;font-size:20px}
+.leaflet-bar a:hover{background:rgba(14,64,94,.95)}
+.leaflet-control-attribution{background:rgba(4,26,42,.72)!important;color:rgba(220,238,248,.75);font-size:10px}
+.leaflet-control-attribution a{color:rgba(159,220,255,.9)}
+.isle-label{background:none;border:none;box-shadow:none;color:#eaf6fd;font-weight:700;font-size:12px;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.85);white-space:nowrap;text-align:center;line-height:1.25}
+.isle-label .tp{color:#ffe9a8;font-size:11px}
+.isle-label.major{font-size:13.5px}
+.place-pin{background:var(--accent);color:#20303c;border:2px solid #fff3d6;border-radius:999px;padding:3px 11px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.55);text-align:center}
+.wxcanvas{position:absolute;left:0;top:0;pointer-events:none}
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 @media(max-width:480px){.cams{grid-template-columns:1fr}}
 .cam{background:rgba(4,26,42,.72);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -151,7 +177,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 <div class="wrap">
   <div id="alertStrip" role="alert"></div>
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.0.0</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.0</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -169,6 +195,28 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     <button class="locbtn" id="gpsBtn"></button>
   </div>
   <section class="panel"><div class="hero" id="hero"><p class="note" id="loadingNote"></p></div></section>
+  <section class="panel" data-panel="map">
+    <h2><span id="mapTitle"></span><button class="collapse" data-collapse></button></h2>
+    <p class="sub" id="mapSub"></p>
+    <div class="pbody">
+      <div class="layerrow" id="layerRow"></div>
+      <div class="mapwrap" id="mapWrap">
+        <div id="map"></div>
+        <div class="mapctl tl"><button id="mapFit" type="button"></button><button id="mapRecenter" type="button"></button></div>
+        <div class="mapctl tr"><button id="mapExpand" type="button" aria-pressed="false"></button><button id="mapLock" type="button" style="display:none"></button></div>
+        <div id="mapReadout"></div>
+        <div id="mapLoading"></div>
+        <div id="mapGuard"><button id="mapActivate" type="button"></button></div>
+      </div>
+      <div class="timeline" id="mapTimeline">
+        <button id="mapPlay" type="button" aria-label="Play / pause">▶</button>
+        <input type="range" id="mapScrub" min="0" max="0" step="1" value="0" aria-label="Map time">
+        <span class="ftime" id="mapFrameTime"></span>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note" id="mapStatus"></p>
+    </div>
+  </section>
   <section class="panel" data-panel="verdict">
     <h2><span id="verdictTitle"></span><button class="collapse" data-collapse></button></h2>
     <p class="sub" id="verdictSub"></p>
@@ -202,16 +250,6 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     <p class="sub" id="modelsSub"></p>
     <div class="pbody" id="modelsBody"></div>
   </section>
-  <section class="panel" data-panel="map">
-    <h2><span id="mapTitle"></span><button class="collapse" data-collapse></button></h2>
-    <p class="sub" id="mapSub"></p>
-    <div class="pbody">
-      <div class="layerrow" id="layerRow"></div>
-      <div class="mapwrap"><div id="map"></div><div id="mapGuard"><button id="mapActivate"></button></div></div>
-      <div class="legend" id="mapLegend"></div>
-      <p class="note" id="mapStatus"></p>
-    </div>
-  </section>
   <section class="panel" data-panel="cams">
     <h2><span id="camsTitle"></span><button class="collapse" data-collapse></button></h2>
     <p class="sub" id="camsSub"></p>
@@ -234,17 +272,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.0.0</p>
+    <p class="num">Dhivehi Weather v2.1.0</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.0.0 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.0 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.0.0";
+var VERSION="2.1.0";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -280,15 +318,20 @@ valid:"Valid",area:"Area",official:"Official MMS CAP feed",
 hourly:"🕐 Next 24 hours & rain · 48 hours",hourlySub:"Same model, same numbers as every other panel.",rain48total:"Total rain next 48h",heaviest:"Heaviest hour",
 days:"📅 7-day forecast",models:"🧭 Do the models agree?",modelsSub:"Tropical showers are small — models place them differently. Here is the honest spread for the next 24 hours, not one pretend number.",
 agree:"Models mostly agree.",disagree:"Models disagree on rain — trust the range, not one number.",rain24:"Rain 24h",tempNow:"Temp now",
-map:"🗺️ Forecast map",mapSub:"Satellite, live rain radar and model wind — plain tile layers, identical on web and in the APK.",mapTap:"👆 Tap to use the map",
-sat:"Satellite",radar:"Rain radar",cloudL:"Cloud (satellite IR)",windL:"Wind arrows",base:"Map",legendLight:"Light",legendHeavy:"Heavy rain",
-mapOk:"Layers live",mapFail:"A map layer failed to load — tap Retry. The map never silently shows base-only.",retry:"↻ Retry",
+map:"🗺️ Live weather map",mapSub:"Our own animated map — flowing wind, real satellite clouds, rain, temperature and waves over the Maldives. Same map on web and in the APK.",mapTap:"👆 Tap to use the map",
+windL:"💨 Wind",sat:"🛰️ Satellite",rainL:"🌧️ Rain",tempL:"🌡️ Temperature",wavesL:"🌊 Waves",
+mapLock:"🔒 Lock map",mapFit:"🇲🇻 Whole Maldives",mapExpand:"⛶ Bigger",mapShrink:"⛶ Smaller",mapLoading:"Loading map data…",
+mapFail:"This map layer could not load. Nothing is faked — tap Retry, or open Windy as a backup.",retry:"↻ Retry",openWindy:"Open in Windy ↗",
+srcWind:"Model wind (Open-Meteo) — animated particles, speed in km/h",srcSat:"Observed — Himawari satellite infrared (NASA GIBS), cloud tops coloured by temperature",
+srcRain:"Model rain forecast (Open-Meteo, mm per hour) with observed radar overlaid where it exists — radar coverage over the Maldives is sparse",
+srcTemp:"Model temperature (Open-Meteo)",srcWaves:"Model waves (Open-Meteo marine) — height in metres, arrows show direction",
+frameAt:"Frame",agoMin:"min ago",nowWord:"now",tapHint:"Tap the map for values there.",
 cams:"📷 Live cameras",camsSub:"Tap a camera to play. If a feed is down it says OFFLINE — old footage is never shown.",
 live:"● LIVE",photo:"◉ PHOTO",off:"○ OFFLINE",tapPlay:"Tap to play live",connecting:"… connecting",camOff:"This camera is offline right now.",camRetry:"↻ Retry",
 sun:"☀️ Sun, moon & air",sunrise:"Sunrise",sunset:"Sunset",moon:"Moon",aqi:"Air quality (US AQI)",pm25:"PM2.5",
 fish:"🎣 Fishing conditions",fishBest:"Calmest window next 24h",fishNote:"From model wind + waves for this place. Check MMS before going out.",
 dlWin:"⬇ Download for Windows",dlApk:"⬇ Download Android APK",
-foot:"Live in your browser: Open-Meteo forecast & marine, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, RainViewer radar, Esri/OSM map tiles. No account, no server of ours.",
+foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, Esri dark basemap. No account, no server of ours.",
 footWarn:"Never trust a forecast over an official warning. Follow MMS and NDMA for safety.",
 wxFail:"Weather could not be loaded. Check your connection and tap Refresh — no numbers are invented.",
 welcome:[["🌦️","Dhivehi Weather","Live weather for the Maldives, Dhivehi first — rain, sea, alerts, cameras and map in one clean page."],
@@ -310,15 +353,20 @@ valid:"ބާރުވެފައިވަނީ",area:"ސަރަހައްދު",official:"ރަ�
 hourly:"🕐 ކުރިޔަށް އޮތް 24 ގަޑިއިރު އަދި ވާރޭ · 48 ގަޑިއިރު",hourlySub:"އެއް މޮޑެލް، އެއް ނަންބަރު — ހުރިހާ ޕެނަލަކަށް.",rain48total:"48 ގަޑިއިރުގެ ޖުމްލަ ވާރޭ",heaviest:"އެންމެ ބާރު ގަޑި",
 days:"📅 ކުރިޔަށް އޮތް 7 ދުވަސް",models:"🧭 މޮޑެލްތައް އެއްބަސްވޭތޯ؟",modelsSub:"ޓްރޮޕިކަލް ވާރޭ ކުދި — މޮޑެލްތަކުން ތަފާތު ތަނެއްގައި ދައްކައި. 24 ގަޑިއިރުގެ ހަގީގީ ތަފާތު މިތާ، އެއް ނަންބަރެއް ނޫން.",
 agree:"މޮޑެލްތައް ގިނަ ގޮތުން އެއްބަސްވޭ.",disagree:"ވާރޭގައި މޮޑެލްތައް ތަފާތު — ރޭންޖަށް އިތުބާރު ކުރޭ، އެއް ނަންބަރަކަށް ނޫން.",rain24:"24 ގަޑިއިރުގެ ވާރޭ",tempNow:"މިހާރުގެ ފިނިހޫނުމިން",
-map:"🗺️ ފޯރްކާސްޓް މެޕް",mapSub:"ސެޓެލައިޓް، ލައިވް ވާރޭ ރޭޑަރު އަދި މޮޑެލް ވައި — ވެބާއި APK ގައި އެއްގޮތް.",mapTap:"👆 މެޕް ބޭނުންކުރުމަށް ޖަހާ",
-sat:"ސެޓެލައިޓް",radar:"ވާރޭ ރޭޑަރު",cloudL:"ވިލާ (ސެޓެލައިޓް)",windL:"ވައިގެ ތީރު",base:"މެޕް",legendLight:"މަދު",legendHeavy:"ބާރު ވާރޭ",
-mapOk:"ލޭޔަރު ލައިވް",mapFail:"މެޕް ލޭޔަރެއް ލޯޑުނުވި — އަލުން ބަލާ އަށް ޖަހާ. ބޭސް މެޕް އެކަނި ސިއްރުން ނުދައްކާނެ.",retry:"↻ އަލުން ބަލާ",
+map:"🗺️ ލައިވް މޫސުން މެޕް",mapSub:"އަހަރެމެންގެ އަމިއްލަ އެނިމޭޓެޑް މެޕް — ދިވެހިރާއްޖޭގެ މައްޗަށް ވައި، ސެޓެލައިޓް ވިލާ، ވާރޭ، ފިނިހޫނުމިން އަދި ރާޅު. ވެބާއި APK ގައި އެއްގޮތް.",mapTap:"👆 މެޕް ބޭނުންކުރުމަށް ޖަހާ",
+windL:"💨 ވައި",sat:"🛰️ ސެޓެލައިޓް",rainL:"🌧️ ވާރޭ",tempL:"🌡️ ފިނިހޫނުމިން",wavesL:"🌊 ރާޅު",
+mapLock:"🔒 މެޕް ބަންދުކުރޭ",mapFit:"🇲🇻 ރާއްޖެ ފުރިހަމަ",mapExpand:"⛶ ބޮޑުކުރޭ",mapShrink:"⛶ ކުޑަކުރޭ",mapLoading:"މެޕް ޑޭޓާ ލޯޑުވަމުން…",
+mapFail:"މި މެޕް ލޭޔަރު ލޯޑުނުވި. އެއްޗެއް ހަދާފައެއް ނުވާނެ — އަލުން ބަލާ އަށް ޖަހާ، ނުވަތަ Windy ހުޅުވާ.",retry:"↻ އަލުން ބަލާ",openWindy:"Windy ހުޅުވާ ↗",
+srcWind:"މޮޑެލް ވައި (Open-Meteo) — އެނިމޭޓެޑް ޕާޓިކަލް، ސްޕީޑް km/h",srcSat:"މަޝާހަދާ — Himawari ސެޓެލައިޓް އިންފްރާރެޑް (NASA GIBS)",
+srcRain:"މޮޑެލް ވާރޭ ފޯރްކާސްޓް (Open-Meteo, mm/ގަޑި) — ރޭޑަރު އޮތް ތަނެއްގައި މައްޗަށް",
+srcTemp:"މޮޑެލް ފިނިހޫނުމިން (Open-Meteo)",srcWaves:"މޮޑެލް ރާޅު (Open-Meteo marine) — މަތި މީޓަރުން",
+frameAt:"ފްރޭމް",agoMin:"މިނެޓް ކުރިން",nowWord:"މިހާރު",tapHint:"އެ ތަނުގެ ނަންބަރު ބެލުމަށް މެޕަށް ޖަހާ.",
 cams:"📷 ލައިވް ކެމެރާތައް",camsSub:"ކުޅުވުމަށް ކެމެރާއަށް ޖަހާ. ފީޑު ބަންދުނަމަ OFFLINE ދައްކާނެ — ދާދި ވީޑިއޯ ނުދައްކާނެ.",
 live:"● ލައިވް",photo:"◉ ފޮޓޯ",off:"○ ނުހިނގޭ",tapPlay:"ލައިވް ކުޅުވުމަށް ޖަހާ",connecting:"… ގުޅެމުން",camOff:"މި ކެމެރާ މިހާރު ނުހިނގޭ.",camRetry:"↻ އަލުން ބަލާ",
 sun:"☀️ އިރު، ހަނދު އަދި ހަވާ",sunrise:"އިރު އަރާ ވަގުތު",sunset:"އިރު އޮއްސޭ ވަގުތު",moon:"ހަނދު",aqi:"ހަވާގެ ސިއްހަތު (US AQI)",pm25:"PM2.5",
 fish:"🎣 މަސްވެރިކަމުގެ ހާލަތު",fishBest:"24 ގަޑިއިރުގެ އެންމެ މަޑު ވަގުތު",fishNote:"މި ތަނުގެ މޮޑެލް ވައި + ރާޅުން. ނިކުތުމުގެ ކުރިން MMS ބަލާ.",
 dlWin:"⬇ Windows އަށް ޑައުންލޯޑްކުރޭ",dlApk:"⬇ Android APK ޑައުންލޯޑްކުރޭ",
-foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، RainViewer ރޭޑަރު، Esri/OSM މެޕް. އެކައުންޓެއް ނެތް.",
+foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، Esri މެޕް. އެކައުންޓެއް ނެތް.",
 footWarn:"ފޯރްކާސްޓަށްވުރެ އޮފިޝަލް ވޯނިންގަށް އިތުބާރު ކުރައްވާ. MMS އަދި NDMA ގެ އިރުޝާދަށް ތަބާވެ ވަޑައިގަންނަވާ.",
 wxFail:"މޫސުން ލޯޑުނުވި. ކަނެކްޝަން ބަލައި އަޕްޑޭޓްކުރޭ އަށް ޖަހާ — ނަންބަރެއް ހަދާފައެއް ނުވާނެ.",
 welcome:[["🌦️","ދިވެހި މޫސުން","ދިވެހިރާއްޖޭގެ ލައިވް މޫސުން، ދިވެހި ފުރަތަމަ — ވާރޭ، ކަނޑު، އެލާޓް، ކެމެރާ އަދި މެޕް އެއް ސާފު ޕޭޖެއްގައި."],
@@ -620,7 +668,7 @@ function renderSunFish(){
 }
 function renderAll(){
   renderHero();renderVerdict();renderRain4();renderSea();renderAlerts();
-  renderHourlyDays();renderModels();renderSunFish();updateSkyTarget();
+  renderHourlyDays();renderModels();renderSunFish();updateSkyTarget();refreshMapLabels();
 }
 /* ---------- chrome / i18n ---------- */
 function applyLang(){
@@ -643,108 +691,392 @@ function applyLang(){
   $("#modelsTitle").textContent=t("models");$("#modelsSub").textContent=t("modelsSub");
   $("#mapTitle").textContent=t("map");$("#mapSub").textContent=t("mapSub");
   $("#mapActivate").textContent=t("mapTap");
+  $("#mapLock").textContent=t("mapLock");$("#mapFit").textContent=t("mapFit");
+  $("#mapExpand").textContent=mapExpanded?t("mapShrink"):t("mapExpand");
+  $("#mapRecenter").textContent="📍 "+placeName();
+  $("#mapLoading").textContent=t("mapLoading");
   $("#camsTitle").textContent=t("cams");$("#camsSub").textContent=t("camsSub");
   $("#sunTitle").textContent=t("sun");$("#fishTitle").textContent=t("fish");
   $("#dlWin").textContent=t("dlWin");$("#dlApk").textContent=t("dlApk");
   $("#footNote").textContent=t("foot");$("#footWarn").textContent=t("footWarn");
   $$("[data-collapse]").forEach(function(b){
     var p=b.closest(".panel");b.textContent=p.classList.contains("closed")?"＋":"－";});
-  buildLayerRow();renderCams();renderAll();paintMapStatus();
+  buildLayerRow();renderCams();renderAll();paintMapStatus();refreshMapLabels();
 }
-/* ---------- map: plain HTTPS tiles only — identical in browser & Android WebView.
-   No iframe embeds (the old APK lost its weather layers that way). Every layer
-   reports live/failed honestly; failures retry, never silent base-only. ---------- */
-var map=null,mapLayers={},activeLayer="radar",windLayer=null,mapReady=false,layerState={};
-var LAYER_DEFS=[
- {id:"sat",key:"sat"},{id:"radar",key:"radar"},{id:"cloud",key:"cloudL"},{id:"wind",key:"windL"},{id:"base",key:"base"}];
+/* ---------- map: OUR OWN animated weather map — one code path for web + APK.
+   Canvas particles/fields over a dark labelled basemap. Data: Open-Meteo grid
+   (wind/temp/rain/waves, model), NASA GIBS Himawari IR (observed satellite),
+   RainViewer radar overlay. No iframe, no API keys, plain HTTPS — identical
+   in a browser and in the Android WebView wrap. Windy is only a fallback link. */
+var map=null,activeLayer="wind",mapReady=false,mapActive=false,mapExpanded=false,mapVisible=false;
+var GRID=null,gridState="idle",satLayers=[],satFrames=[],satState="idle",radarLayer=null,radarState="idle";
+var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[];
+var fieldCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
+var LAYER_DEFS=[{id:"wind",key:"windL"},{id:"sat",key:"sat"},{id:"rain",key:"rainL"},
+ {id:"temp",key:"tempL"},{id:"waves",key:"wavesL"}];
+var GLATS=[],GLONS=[];
+for(var gla=-2;gla<=9.01;gla+=0.5)GLATS.push(Math.round(gla*10)/10);
+for(var glo=69.5;glo<=77.51;glo+=0.5)GLONS.push(Math.round(glo*10)/10);
 function buildLayerRow(){
   $("#layerRow").innerHTML=LAYER_DEFS.map(function(l){
     return '<button class="pill'+(activeLayer===l.id?" on":"")+'" data-layer="'+l.id+'">'+esc(t(l.key))+"</button>"}).join("");
   $$("#layerRow [data-layer]").forEach(function(b){b.onclick=function(){setLayer(b.dataset.layer)}});
-  $("#mapLegend").innerHTML="<span>"+esc(t("legendLight"))+'</span><span class="grad"></span><span>'+esc(t("legendHeavy"))+"</span>";
+  paintLegend();
 }
-function tileLayer(url,opts){
-  var l=L.tileLayer(url,Object.assign({maxZoom:12,attribution:opts&&opts.attribution||""},opts||{}));
-  l.on("tileerror",function(){layerState[l._dwId]="fail";paintMapStatus()});
-  l.on("tileload",function(){if(layerState[l._dwId]!=="ok"){layerState[l._dwId]="ok";paintMapStatus()}});
-  return l;
+var SCALES={
+ wind:{min:0,max:50,unit:"km/h",ticks:["0","10","20","30","40","50+"],stops:[[0,[74,222,128]],[14,[250,204,21]],[24,[251,146,60]],[38,[244,63,94]],[50,[168,85,247]]]},
+ rain:{min:0,max:10,unit:"mm/h",ticks:["0","1","2.5","5","7.5","10+"],stops:[[0,[56,189,248]],[1,[74,222,128]],[2.5,[250,204,21]],[5,[251,146,60]],[10,[244,63,94]]]},
+ temp:{min:24,max:34,unit:"°C",ticks:["24","26","28","30","32","34"],stops:[[24,[56,189,248]],[27,[45,212,191]],[29,[250,204,21]],[31,[251,146,60]],[34,[244,63,94]]]},
+ waves:{min:0,max:3,unit:"m",ticks:["0","0.75","1.5","2.25","3+"],stops:[[0,[45,212,191]],[1,[56,189,248]],[1.8,[250,204,21]],[2.5,[251,146,60]],[3,[244,63,94]]]},
+ sat:{min:0,max:1,unit:"cloud-top °C",ticks:["warm / low cloud","","","","","cold / storm tops"],stops:[[0,[148,163,184]],[0.5,[74,222,128]],[0.75,[250,204,21]],[1,[244,63,94]]]}
+};
+function scaleColor(sc,v,alpha){
+  var st=sc.stops;
+  if(v<=st[0][0])return "rgba("+st[0][1].join(",")+","+alpha+")";
+  for(var i=1;i<st.length;i++){if(v<=st[i][0]){
+    var f=(v-st[i-1][0])/(st[i][0]-st[i-1][0]||1),c=st[i-1][1].map(function(a,j){return Math.round(a+(st[i][1][j]-a)*f)});
+    return "rgba("+c.join(",")+","+alpha+")"}}
+  return "rgba("+st[st.length-1][1].join(",")+","+alpha+")";
+}
+function paintLegend(){
+  var sc=SCALES[activeLayer];if(!sc)return;
+  var grad="linear-gradient(90deg,"+sc.stops.map(function(s){
+    return "rgb("+s[1].join(",")+") "+Math.round((s[0]-sc.min)/(sc.max-sc.min)*100)+"%"}).join(",")+")";
+  $("#mapLegend").innerHTML='<span class="num">'+esc(sc.unit)+'</span><span class="legendwrap"><span class="grad" style="display:block;background:'+grad+'"></span>'+
+    '<span class="ticks">'+sc.ticks.map(function(x){return '<span class="num">'+esc(x)+"</span>"}).join("")+"</span></span>";
 }
 function initMap(){
-  if(mapReady||typeof L==="undefined"){if(typeof L==="undefined"){$("#mapStatus").innerHTML='<span class="err">'+esc(t("mapFail"))+'</span> <button class="pill" onclick="location.reload()">'+esc(t("retry"))+"</button>"}return}
+  if(mapReady||typeof L==="undefined"){
+    if(typeof L==="undefined")paintMapStatus(true);
+    return}
   mapReady=true;
-  map=L.map("map",{scrollWheelZoom:false,worldCopyJump:true}).setView([3.2,73.5],6);
+  map=L.map("map",{zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,
+    doubleClickZoom:false,zoomSnap:0.25,worldCopyJump:true,minZoom:5,maxZoom:11});
   map.attributionControl.setPrefix(false);
-  var esri=tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {attribution:"Esri, Maxar, Earthstar Geographics"});
-  esri._dwId="sat";esri.addTo(map);mapLayers.satBase=esri;
-  mapLayers.base=tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"});
-  mapLayers.base._dwId="base";
-  L.circleMarker([place.lat,place.lon],{radius:8,color:"#ffc93c",weight:3,fillColor:"#ffc93c",fillOpacity:.9})
-    .addTo(map).bindTooltip(placeName());
-  loadRainViewer(2);
-  setLayer(activeLayer);
+  L.control.zoom({position:"bottomright"}).addTo(map);
+  map.createPane("wxPane");map.getPane("wxPane").style.zIndex=410;map.getPane("wxPane").style.pointerEvents="none";
+  map.createPane("labelPane");map.getPane("labelPane").style.zIndex=430;map.getPane("labelPane").style.pointerEvents="none";
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:11,opacity:0.92,attribution:"Esri, HERE, Garmin, © OpenStreetMap contributors"}).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:11,pane:"labelPane",opacity:0.95}).addTo(map);
+  fitMaldives(false);
+  fieldCv=document.createElement("canvas");fieldCv.className="wxcanvas";
+  partCv=document.createElement("canvas");partCv.className="wxcanvas";
+  map.getPane("wxPane").appendChild(fieldCv);map.getPane("wxPane").appendChild(partCv);
+  map.on("move zoom resize",function(){sizeCanvases();drawField();clearParticles()});
+  map.on("click mousemove",mapReadout);
+  sizeCanvases();
+  loadGrid(2);loadSatellite();loadRadar();
+  refreshMapLabels();setLayer(activeLayer);
 }
-function loadRainViewer(tries){
-  jget("https://api.rainviewer.com/public/weather-maps.json",15000).then(function(d){
-    var host=d.host,radar=d.radar&&d.radar.past&&d.radar.past[d.radar.past.length-1];
-    var sat=d.satellite&&d.satellite.infrared&&d.satellite.infrared[d.satellite.infrared.length-1];
-    if(radar){mapLayers.radar=tileLayer(host+radar.path+"/256/{z}/{x}/{y}/2/1_1.png",
-      {opacity:.78,attribution:"RainViewer"});mapLayers.radar._dwId="radar"}
-    if(sat){mapLayers.cloud=tileLayer(host+sat.path+"/256/{z}/{x}/{y}/0/0_0.png",
-      {opacity:.72,attribution:"RainViewer"});mapLayers.cloud._dwId="cloud"}
-    setLayer(activeLayer);
-  }).catch(function(){
-    layerState.radar="fail";layerState.cloud="fail";paintMapStatus();
-    if(tries>0)setTimeout(function(){loadRainViewer(tries-1)},4000);
-  });
-}
-function setLayer(id){
-  activeLayer=id;buildLayerRow();
+function fitMaldives(anim){
   if(!map)return;
-  ["radar","cloud","base"].forEach(function(k){if(mapLayers[k]&&map.hasLayer(mapLayers[k]))map.removeLayer(mapLayers[k])});
-  if(windLayer&&map.hasLayer(windLayer))map.removeLayer(windLayer);
-  if(id==="base"&&mapLayers.base)mapLayers.base.addTo(map);
-  if(id==="radar"&&mapLayers.radar)mapLayers.radar.addTo(map);
-  if(id==="cloud"&&mapLayers.cloud)mapLayers.cloud.addTo(map);
-  if(id==="wind")loadWindGrid(2);
-  paintMapStatus();
+  map.fitBounds([[7.05,72.55],[-0.85,74.05]],{padding:[8,8],animate:!!anim});
 }
-function loadWindGrid(tries){
-  /* small resilient grid (5x5) with retry — the old APK fetched a huge grid once
-     and never retried, leaving a base-only map. */
-  var lats=[],lons=[],pts=[];
-  for(var la=-1;la<=7;la+=2)for(var lo=70;lo<=78;lo+=2){lats.push(la);lons.push(lo);pts.push([la,lo])}
-  jget("https://api.open-meteo.com/v1/forecast?latitude="+lats.join(",")+"&longitude="+lons.join(",")+
-       "&current=wind_speed_10m,wind_direction_10m,precipitation&timezone=Indian%2FMaldives",18000)
-  .then(function(d){
-    var arr=Array.isArray(d)?d:[d];
-    if(windLayer)map.removeLayer(windLayer);
-    windLayer=L.layerGroup();
-    arr.forEach(function(p,i){
-      if(!p.current)return;
-      var spd=p.current.wind_speed_10m,dir=p.current.wind_direction_10m;
-      var col=spd>=38?"#f43f5e":spd>=24?"#fb923c":spd>=14?"#facc15":"#4ade80";
-      var icon=L.divIcon({className:"",html:'<div style="transform:rotate('+((dir+180)%360)+'deg);color:'+col+
-        ';font-size:22px;text-shadow:0 1px 4px #000;line-height:1">➤</div>',iconSize:[22,22],iconAnchor:[11,11]});
-      L.marker(pts[i],{icon:icon}).bindTooltip(windK(spd)+" "+dirName(dir)).addTo(windLayer);
-      if(p.current.precipitation>0.1)
-        L.circle(pts[i],{radius:55000,color:"#38bdf8",weight:0,fillColor:"#38bdf8",fillOpacity:Math.min(.45,.12+p.current.precipitation*.08)}).addTo(windLayer);
-    });
-    layerState.wind="ok";
-    if(activeLayer==="wind")windLayer.addTo(map);
-    paintMapStatus();
+function sizeCanvases(){
+  if(!map||!fieldCv)return;
+  var sz=map.getSize(),dpr=Math.min(window.devicePixelRatio||1,1.5);
+  [fieldCv,partCv].forEach(function(cv){
+    cv.width=Math.round(sz.x*dpr);cv.height=Math.round(sz.y*dpr);
+    cv.style.width=sz.x+"px";cv.style.height=sz.y+"px";
+    cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0)});
+  var tl=map.containerPointToLayerPoint([0,0]);
+  L.DomUtil.setPosition(fieldCv,tl);L.DomUtil.setPosition(partCv,tl);
+}
+/* ----- grid data (Open-Meteo, keyless) ----- */
+function gridUrls(){
+  var lats=[],lons=[];
+  GLATS.forEach(function(la){GLONS.forEach(function(lo){lats.push(la);lons.push(lo)})});
+  var q="latitude="+lats.join(",")+"&longitude="+lons.join(",");
+  return {
+   wx:"https://api.open-meteo.com/v1/forecast?"+q+
+     "&current=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation"+
+     "&hourly=precipitation,temperature_2m&forecast_days=2&timezone=Indian%2FMaldives",
+   marine:"https://marine-api.open-meteo.com/v1/marine?"+q+
+     "&current=wave_height,wave_direction&forecast_days=1&timezone=Indian%2FMaldives"};
+}
+function loadGrid(tries){
+  if(gridState==="loading")return;
+  gridState="loading";paintMapStatus();
+  var u=gridUrls();
+  Promise.all([
+    jget(u.wx,25000),
+    jget(u.marine,25000).catch(function(){return null})
+  ]).then(function(res){
+    var wx=Array.isArray(res[0])?res[0]:[res[0]];
+    var mar=res[1]?(Array.isArray(res[1])?res[1]:[res[1]]):null;
+    var times=wx[0].hourly.time,hi=hourIndex(times);
+    function grid(get){var g=[];GLATS.forEach(function(la,i){g.push(GLONS.map(function(lo,j){return get(wx[i*GLONS.length+j],i*GLONS.length+j)}))});return g}
+    function mgrid(get){if(!mar)return null;var g=[];GLATS.forEach(function(la,i){g.push(GLONS.map(function(lo,j){return get(mar[i*GLONS.length+j])}))});return g}
+    GRID={at:Date.now(),hourIdx:hi,times:times,
+      windSpd:grid(function(p){return p.current.wind_speed_10m}),
+      windDir:grid(function(p){return p.current.wind_direction_10m}),
+      temp:grid(function(p){return p.current.temperature_2m}),
+      rainNow:grid(function(p){return p.current.precipitation}),
+      rainFrames:[],tempFrames:[],
+      waves:mgrid(function(p){return p.current?p.current.wave_height:null}),
+      waveDir:mgrid(function(p){return p.current?p.current.wave_direction:null})};
+    for(var f=0;f<13;f++)(function(f){
+      GRID.rainFrames.push(grid(function(p){return p.hourly.precipitation[Math.min(hi+f,times.length-1)]}));
+      GRID.tempFrames.push(grid(function(p){return p.hourly.temperature_2m[Math.min(hi+f,times.length-1)]}));
+    })(f);
+    gridState="ok";paintMapStatus();drawField();refreshMapLabels();updateTimeline();
   }).catch(function(){
-    layerState.wind="fail";paintMapStatus();
-    if(tries>0)setTimeout(function(){loadWindGrid(tries-1)},4000);
+    gridState="fail";paintMapStatus();
+    if(tries>0)setTimeout(function(){gridState="idle";loadGrid(tries-1)},5000);
   });
 }
-function paintMapStatus(){
+function interp(g,lat,lon){
+  if(!g)return null;
+  var fy=(lat-GLATS[0])/0.5,fx=(lon-GLONS[0])/0.5;
+  fy=Math.max(0,Math.min(GLATS.length-1.001,fy));fx=Math.max(0,Math.min(GLONS.length-1.001,fx));
+  var y0=Math.floor(fy),x0=Math.floor(fx),dy=fy-y0,dx=fx-x0;
+  var a=g[y0][x0],b=g[y0][x0+1],c=g[y0+1][x0],d=g[y0+1][x0+1];
+  if(a==null||b==null||c==null||d==null){var v=[a,b,c,d].filter(function(x){return x!=null});return v.length?v[0]:null}
+  return a*(1-dx)*(1-dy)+b*dx*(1-dy)+c*(1-dx)*dy+d*dx*dy;
+}
+function windAt(lat,lon){
+  if(!GRID)return null;
+  var spd=interp(GRID.windSpd,lat,lon),dir=interp(GRID.windDir,lat,lon);
+  if(spd==null||dir==null)return null;
+  var r=dir*Math.PI/180;
+  return {spd:spd,dir:dir,u:-spd*Math.sin(r),v:-spd*Math.cos(r)};
+}
+/* ----- satellite: NASA GIBS Himawari IR, 10-min frames, observed ----- */
+function satFrameTimes(){
+  var out=[],base=Date.now()-50*60000;
+  base=Math.floor(base/600000)*600000;
+  for(var i=6;i>=0;i--)out.push(new Date(base-i*20*60000));
+  return out;
+}
+function loadSatellite(){
+  if(!map||satState==="loading")return;
+  satState="loading";paintMapStatus();
+  satLayers.forEach(function(l){map.removeLayer(l)});satLayers=[];
+  satFrames=satFrameTimes();
+  var loaded=0,errors=0;
+  satFrames.forEach(function(tm,i){
+    var iso=tm.toISOString().replace(/\.\d+Z$/,"Z");
+    var l=L.tileLayer("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/"+
+      iso+"/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
+      {pane:"wxPane",maxNativeZoom:6,maxZoom:11,opacity:0,attribution:"NASA GIBS · Himawari AHI"});
+    l.on("tileload",function(){loaded++;if(satState!=="ok"){satState="ok";paintMapStatus();updateTimeline()}});
+    l.on("tileerror",function(){errors++;if(loaded===0&&errors>14){satState="fail";paintMapStatus()}});
+    satLayers.push(l);
+  });
+  if(activeLayer==="sat")showSatFrame(frameIdx);
+}
+function showSatFrame(i){
+  satLayers.forEach(function(l,j){
+    if(activeLayer==="sat"){if(!map.hasLayer(l))l.addTo(map);l.setOpacity(j===i?0.94:0)}
+    else if(map.hasLayer(l))map.removeLayer(l)});
+}
+/* ----- radar overlay (RainViewer) ----- */
+function loadRadar(){
+  if(radarState==="loading")return;
+  radarState="loading";
+  jget("https://api.rainviewer.com/public/weather-maps.json",15000).then(function(d){
+    var fr=d.radar&&d.radar.past&&d.radar.past[d.radar.past.length-1];
+    if(!fr){radarState="fail";return}
+    if(radarLayer&&map.hasLayer(radarLayer))map.removeLayer(radarLayer);
+    radarLayer=L.tileLayer(d.host+fr.path+"/256/{z}/{x}/{y}/2/1_1.png",
+      {pane:"wxPane",maxNativeZoom:7,maxZoom:11,opacity:0.85,attribution:"RainViewer radar"});
+    radarState="ok";
+    if(activeLayer==="rain"&&map&&!map.hasLayer(radarLayer))radarLayer.addTo(map);
+  }).catch(function(){radarState="fail"});
+}
+/* ----- field rendering (smooth colour fields) ----- */
+function currentField(){
+  if(!GRID)return null;
+  if(activeLayer==="wind")return{g:GRID.windSpd,sc:SCALES.wind,alpha:0.34};
+  if(activeLayer==="temp")return{g:GRID.temp,sc:SCALES.temp,alpha:0.55};
+  if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:0.55};
+  if(activeLayer==="rain")return{g:GRID.rainFrames[Math.min(frameIdx,12)],sc:SCALES.rain,alpha:0.62,rain:true};
+  return null;
+}
+function drawField(){
+  if(!map||!fieldCv)return;
+  var ctx=fieldCv.getContext("2d"),sz=map.getSize();
+  ctx.clearRect(0,0,sz.x,sz.y);
+  var f=currentField();if(!f||!f.g)return;
+  var off=document.createElement("canvas");off.width=GLONS.length;off.height=GLATS.length;
+  var octx=off.getContext("2d"),img=octx.createImageData(GLONS.length,GLATS.length);
+  for(var i=0;i<GLATS.length;i++)for(var j=0;j<GLONS.length;j++){
+    var v=f.g[GLATS.length-1-i][j],k=(i*GLONS.length+j)*4;
+    if(v==null||(f.rain&&v<0.05)){img.data[k+3]=0;continue}
+    var col=scaleColor(f.sc,v,1).match(/[\d.]+/g);
+    img.data[k]=+col[0];img.data[k+1]=+col[1];img.data[k+2]=+col[2];
+    img.data[k+3]=Math.round(255*f.alpha*(f.rain?Math.min(1,0.35+v/3):1));
+  }
+  octx.putImageData(img,0,0);
+  var nw=map.latLngToContainerPoint([GLATS[GLATS.length-1]+0.25,GLONS[0]-0.25]);
+  var se=map.latLngToContainerPoint([GLATS[0]-0.25,GLONS[GLONS.length-1]+0.25]);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  try{ctx.filter="blur(10px)"}catch(e){}
+  ctx.drawImage(off,nw.x,nw.y,se.x-nw.x,se.y-nw.y);
+  try{ctx.filter="none"}catch(e){}
+  if(activeLayer==="waves"&&GRID.waveDir)drawWaveArrows(ctx);
+  if(activeLayer==="wind"&&lowData)drawWindArrows(ctx);
+}
+function drawArrow(ctx,x,y,ang,len,col){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-len/2,0);ctx.lineTo(len/2,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(len/2,0);ctx.lineTo(len/2-6,-4);ctx.lineTo(len/2-6,4);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawWindArrows(ctx){
+  GLATS.forEach(function(la){GLONS.forEach(function(lo){
+    var w=windAt(la,lo);if(!w)return;
+    var p=map.latLngToContainerPoint([la,lo]);
+    drawArrow(ctx,p.x,p.y,Math.atan2(-w.v,w.u),10+w.spd*0.7,scaleColor(SCALES.wind,w.spd,0.95));
+  })});
+}
+function drawWaveArrows(ctx){
+  GLATS.forEach(function(la,i){GLONS.forEach(function(lo,j){
+    var d=GRID.waveDir[i][j],h=GRID.waves[i][j];if(d==null||h==null)return;
+    var r=(d+180)*Math.PI/180,p=map.latLngToContainerPoint([la,lo]);
+    drawArrow(ctx,p.x,p.y,Math.atan2(-Math.cos(r),Math.sin(r)),12+h*7,"rgba(234,246,253,.9)");
+  })});
+}
+/* ----- wind particles (the Windy-style flow) ----- */
+function clearParticles(){
+  particles=[];
+  if(partCv){var sz=map?map.getSize():{x:0,y:0};partCv.getContext("2d").clearRect(0,0,sz.x,sz.y)}
+}
+function spawnParticle(sz){
+  return{x:Math.random()*sz.x,y:Math.random()*sz.y,age:Math.random()*90,life:70+Math.random()*90};
+}
+function particleStep(ts){
+  partRaf=null;
+  if(activeLayer!=="wind"||!mapVisible||document.hidden||lowData||!GRID)return;
+  if(ts-lastPartT<33){partRaf=requestAnimationFrame(particleStep);return}
+  var dt=Math.min(0.05,(ts-lastPartT)/1000||0.033);lastPartT=ts;
+  var sz=map.getSize(),ctx=partCv.getContext("2d");
+  var target=Math.min(1500,Math.max(500,Math.round(sz.x*sz.y/650)));
+  while(particles.length<target)particles.push(spawnParticle(sz));
+  ctx.globalCompositeOperation="destination-out";
+  ctx.fillStyle="rgba(0,0,0,0.16)";ctx.fillRect(0,0,sz.x,sz.y);
+  ctx.globalCompositeOperation="source-over";ctx.lineCap="round";
+  var zf=Math.pow(2,map.getZoom()-6.5);
+  particles.forEach(function(p,i){
+    var ll=map.containerPointToLatLng([p.x,p.y]),w=windAt(ll.lat,ll.lng);
+    p.age++;
+    if(!w||p.age>p.life||p.x<-10||p.y<-10||p.x>sz.x+10||p.y>sz.y+10){particles[i]=spawnParticle(sz);return}
+    var vx=w.u*3.4*zf,vy=-w.v*3.4*zf;
+    var nx=p.x+vx*dt,ny=p.y+vy*dt;
+    ctx.strokeStyle=scaleColor(SCALES.wind,w.spd,0.85);
+    ctx.lineWidth=w.spd>28?1.9:1.35;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);ctx.stroke();
+    p.x=nx;p.y=ny;
+  });
+  partRaf=requestAnimationFrame(particleStep);
+}
+function startParticles(){
+  if(partRaf||activeLayer!=="wind"||lowData)return;
+  lastPartT=0;partRaf=requestAnimationFrame(particleStep);
+}
+function stopParticles(){if(partRaf)cancelAnimationFrame(partRaf);partRaf=null;clearParticles()}
+/* ----- layers, timeline, status ----- */
+function frameCount(){return activeLayer==="sat"?satFrames.length:activeLayer==="rain"?13:0}
+function setLayer(id){
+  if(!map)initMap();
+  activeLayer=id;buildLayerRow();stopFramePlay();
+  frameIdx=activeLayer==="sat"?Math.max(0,satFrames.length-1):0;
+  if(!map){paintMapStatus();return}
+  showSatFrame(frameIdx);
+  if(radarLayer){if(id==="rain"){if(!map.hasLayer(radarLayer))radarLayer.addTo(map)}
+    else if(map.hasLayer(radarLayer))map.removeLayer(radarLayer)}
+  if(id==="wind")startParticles();else stopParticles();
+  drawField();updateTimeline();paintMapStatus();
+  if((id==="sat"||id==="rain")&&!lowData)startFramePlay();
+}
+function updateTimeline(){
+  var n=frameCount(),tl=$("#mapTimeline");
+  tl.className="timeline"+(n>1?" show":"");
+  var sc=$("#mapScrub");sc.max=Math.max(0,n-1);sc.value=frameIdx;
+  paintFrameTime();
+}
+function paintFrameTime(){
+  var el=$("#mapFrameTime");
+  if(activeLayer==="sat"&&satFrames[frameIdx]){
+    var age=Math.max(0,Math.round((Date.now()-satFrames[frameIdx].getTime())/60000));
+    el.textContent=fmtTime(satFrames[frameIdx])+" · "+age+" "+t("agoMin");
+  }else if(activeLayer==="rain"&&GRID){
+    el.textContent=frameIdx===0?t("nowWord"):"+"+frameIdx+"h · "+fmtTime(new Date(GRID.times[Math.min(GRID.hourIdx+frameIdx,GRID.times.length-1)]));
+  }else el.textContent="";
+}
+function applyFrame(){
+  if(activeLayer==="sat")showSatFrame(frameIdx);
+  if(activeLayer==="rain")drawField();
+  $("#mapScrub").value=frameIdx;paintFrameTime();
+}
+function startFramePlay(){
+  stopFramePlay();framePlaying=true;$("#mapPlay").textContent="⏸";
+  frameTimer=setInterval(function(){
+    if(document.hidden||!mapVisible)return;
+    frameIdx=(frameIdx+1)%Math.max(1,frameCount());applyFrame();
+  },activeLayer==="sat"?900:1100);
+}
+function stopFramePlay(){
+  if(frameTimer)clearInterval(frameTimer);frameTimer=null;framePlaying=false;
+  var b=$("#mapPlay");if(b)b.textContent="▶";
+}
+function layerFailed(){
+  if(activeLayer==="sat")return satState==="fail";
+  if(activeLayer==="waves")return gridState==="fail"||(GRID&&!GRID.waves);
+  return gridState==="fail";
+}
+function paintMapStatus(forceFail){
   var el=$("#mapStatus");if(!el)return;
-  var st=layerState[activeLayer];
-  if(activeLayer==="sat"||activeLayer==="base")st=layerState[activeLayer==="sat"?"sat":"base"]||st;
-  if(st==="fail")el.innerHTML='<span class="err">'+esc(t("mapFail"))+'</span> <button class="pill" id="mapRetry">'+esc(t("retry"))+"</button>";
-  else el.innerHTML="● "+esc(t("mapOk"))+" · Esri · OpenStreetMap · RainViewer · Open-Meteo";
-  var r=$("#mapRetry");if(r)r.onclick=function(){layerState={};loadRainViewer(2);if(activeLayer==="wind")loadWindGrid(2);setLayer(activeLayer)};
+  var loading=(activeLayer==="sat"&&satState==="loading")||(activeLayer!=="sat"&&gridState==="loading");
+  $("#mapLoading").className=loading?"show":"";
+  if(forceFail||layerFailed()){
+    el.innerHTML='<span class="err">'+esc(t("mapFail"))+'</span> <button class="pill" id="mapRetry">'+esc(t("retry"))+
+      '</button> <a class="pill" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.windy.com/?'+
+      place.lat+","+place.lon+',7">'+esc(t("openWindy"))+"</a>";
+    var r=$("#mapRetry");if(r)r.onclick=function(){
+      if(activeLayer==="sat"){satState="idle";loadSatellite()}else{gridState="idle";loadGrid(2);loadRadar()}
+      paintMapStatus()};
+    return;
+  }
+  var src={wind:"srcWind",sat:"srcSat",rain:"srcRain",temp:"srcTemp",waves:"srcWaves"}[activeLayer];
+  var when="";
+  if(activeLayer!=="sat"&&GRID)when=" · "+fmtTime(new Date(GRID.at))+" ("+esc(t("mvt"))+")";
+  el.innerHTML="● "+esc(t(src))+when+" · "+esc(t("tapHint"));
+}
+function mapReadout(e){
+  if(!GRID||!e.latlng)return;
+  var lat=e.latlng.lat,lon=e.latlng.lng,w=windAt(lat,lon);
+  var bits=['<span class="num">'+num(lat,2)+", "+num(lon,2)+"</span>"];
+  if(w)bits.push("💨 "+windK(w.spd)+" "+esc(dirName(w.dir)));
+  var tp=interp(GRID.temp,lat,lon);if(tp!=null)bits.push("🌡️ "+tempC(tp));
+  var rn=interp(GRID.rainFrames[Math.min(frameIdx,12)],lat,lon);
+  if(rn!=null)bits.push("🌧️ "+num(rn,1)+" mm/h");
+  if(GRID.waves){var wv=interp(GRID.waves,lat,lon);if(wv!=null)bits.push("🌊 "+num(wv,1)+" m")}
+  var el=$("#mapReadout");el.innerHTML=bits.join(" · ");el.style.display="block";
+}
+/* ----- labels: islands + temperature, chosen place pin ----- */
+var MAJOR_ISLES=["Hulhumalé","Malé","Kulhudhuffushi","Hanimaadhoo","Eydhafushi","Naifaru","Manadhoo",
+ "Mahibadhoo","Kudahuvadhoo","Fonadhoo","Thinadhoo","Fuvahmulah","Hithadhoo (Addu)","Maafushi","Thulusdhoo"];
+function refreshMapLabels(){
+  if(!map||typeof L==="undefined")return;
+  isleMarkers.forEach(function(m){map.removeLayer(m)});isleMarkers=[];
+  ISLANDS.forEach(function(i){
+    if(MAJOR_ISLES.indexOf(i[0])<0)return;
+    var tp=GRID?interp(GRID.temp,i[2],i[3]):null;
+    var name=lang==="dv"?i[1]:i[0];
+    var icon=L.divIcon({className:"isle-label major",iconSize:[90,30],iconAnchor:[45,15],
+      html:esc(name)+(tp!=null?'<br><span class="tp num">'+num(tp,0)+"°</span>":"")});
+    isleMarkers.push(L.marker([i[2],i[3]],{icon:icon,interactive:false}).addTo(map));
+  });
+  if(placeMarker)map.removeLayer(placeMarker);
+  var pt=D.wx&&D.wx.current?D.wx.current.temperature_2m:(GRID?interp(GRID.temp,place.lat,place.lon):null);
+  placeMarker=L.marker([place.lat,place.lon],{interactive:false,icon:L.divIcon({
+    className:"",iconSize:[140,30],iconAnchor:[70,34],
+    html:'<div class="place-pin">📍 '+esc(placeName())+(pt!=null?' <span class="num">'+num(pt,1)+"°</span>":"")+"</div>"})}).addTo(map);
+  var rc=$("#mapRecenter");if(rc)rc.textContent="📍 "+placeName();
 }
 /* ---------- cameras: tap-to-play, 12s timeout, honest OFFLINE ---------- */
 var CAMS=[
@@ -976,7 +1308,7 @@ function setPlace(p,src){
   place={name:p.name,dv:p.dv||p.name,lat:p.lat,lon:p.lon,src:src};
   store("dw2-place",JSON.stringify(place));
   D.cachedAt=null;loadAll();
-  if(map){map.setView([place.lat,place.lon],Math.max(map.getZoom(),6))}
+  if(map){map.setView([place.lat,place.lon],Math.max(map.getZoom(),7),{animate:true});refreshMapLabels();paintMapStatus()}
 }
 var searchTimer=null;
 $("#search").addEventListener("input",function(){
@@ -1034,17 +1366,41 @@ $("#bigBtn").onclick=function(){bigText=!bigText;store("dw2-big",bigText?"1":"0"
 $("#lowBtn").onclick=function(){lowData=!lowData;store("dw2-low",lowData?"1":"0");applyLang()};
 $("#refreshBtn").onclick=function(){this.innerHTML='<span class="spin">↻</span>';var b=this;
   loadAll().then(function(){b.textContent=t("refresh")})};
-$("#mapActivate").onclick=function(){
-  $("#mapGuard").style.display="none";initMap();
-  if(map){map.scrollWheelZoom.enable();setTimeout(function(){map.invalidateSize()},60)}
+function setMapActive(on){
+  mapActive=on;
+  $("#mapGuard").style.display=on?"none":"flex";
+  $("#mapLock").style.display=on?"":"none";
+  if(map){
+    if(on){map.dragging.enable();map.touchZoom.enable();map.doubleClickZoom.enable();map.scrollWheelZoom.enable()}
+    else{map.dragging.disable();map.touchZoom.disable();map.doubleClickZoom.disable();map.scrollWheelZoom.disable()}
+    setTimeout(function(){map.invalidateSize();sizeCanvases();drawField()},60);
+  }
+}
+$("#mapActivate").onclick=function(){initMap();setMapActive(true)};
+$("#mapLock").onclick=function(){setMapActive(false)};
+$("#mapFit").onclick=function(){initMap();fitMaldives(true)};
+$("#mapRecenter").onclick=function(){initMap();if(map)map.setView([place.lat,place.lon],Math.max(map.getZoom(),7.5),{animate:true})};
+$("#mapExpand").onclick=function(){
+  mapExpanded=!mapExpanded;
+  $("#mapWrap").classList.toggle("big",mapExpanded);
+  this.textContent=mapExpanded?t("mapShrink"):t("mapExpand");
+  this.setAttribute("aria-pressed",mapExpanded);
+  if(mapExpanded&&document.documentElement.requestFullscreen&&window.innerWidth<900){
+    try{document.querySelector('[data-panel="map"]').requestFullscreen()}catch(e){}}
+  if(map)setTimeout(function(){map.invalidateSize();sizeCanvases();drawField()},120);
 };
+document.addEventListener("fullscreenchange",function(){
+  if(!document.fullscreenElement&&mapExpanded){mapExpanded=false;$("#mapWrap").classList.remove("big");
+    $("#mapExpand").textContent=t("mapExpand");if(map)setTimeout(function(){map.invalidateSize();sizeCanvases();drawField()},120)}});
+$("#mapPlay").onclick=function(){if(framePlaying)stopFramePlay();else startFramePlay()};
+$("#mapScrub").addEventListener("input",function(){stopFramePlay();frameIdx=+this.value;applyFrame()});
 $$("[data-collapse]").forEach(function(b){b.onclick=function(){
   var p=b.closest(".panel");p.classList.toggle("closed");
   b.textContent=p.classList.contains("closed")?"＋":"－";
   var closed={};try{closed=JSON.parse(store("dw2-panels")||"{}")}catch(e){}
   closed[p.dataset.panel]=p.classList.contains("closed");
   store("dw2-panels",JSON.stringify(closed));
-  if(p.dataset.panel==="map"&&map)setTimeout(function(){map.invalidateSize()},80);
+  if(p.dataset.panel==="map"&&map)setTimeout(function(){map.invalidateSize();sizeCanvases();drawField()},80);
 }});
 /* ---------- welcome (first visit only) ---------- */
 (function(){
@@ -1082,13 +1438,18 @@ $$("[data-collapse]").forEach(function(b){b.onclick=function(){
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden&&Date.now()-D.at>10*60*1000)loadAll();
   });
-  /* map tiles load lazily when scrolled near — fast first paint */
-  if("IntersectionObserver" in window&&!lowData){
+  /* map loads lazily when scrolled near (preview visible behind the tap guard);
+     particles/frames pause off-screen or hidden — same behaviour in the APK */
+  if("IntersectionObserver" in window){
     var io=new IntersectionObserver(function(en){
-      if(en[0].isIntersecting){initMap();io.disconnect()}
-    },{rootMargin:"400px"});
+      mapVisible=en[0].isIntersecting;
+      if(mapVisible&&!lowData)initMap();
+      if(mapVisible)startParticles();else stopParticles();
+    },{rootMargin:"300px"});
     io.observe($("#map"));
-  }
+  }else{mapVisible=true;if(!lowData)initMap()}
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)stopParticles();else if(mapVisible)startParticles()});
 })();
 </script>
 </body>
