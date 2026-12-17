@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.11 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.12 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -214,7 +214,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 </div>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.11</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.12</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -313,17 +313,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.11</p>
+    <p class="num">Dhivehi Weather v2.1.12</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.11 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.12 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.11";
+var VERSION="2.1.12";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -755,6 +755,7 @@ var GRID=null,GRIDKEY="asia",activePreset="asia",refLayer=null;
 var satLayers=[],satFrames=[],satState="idle";
 var libreLayers=[],libreFrames=[],libreState="idle",libreLastFail=0; /* observed rain */
 var libreShown=-1,libreWanted=-1,libreReady={},libreRevealTimer=null; /* double-buffer state */
+var libreStats={},libreBad={},libreWait=0; /* per-frame tile ok/err, failed frames, play hold count */
 var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[],tapMarker=null;
 var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[],landLayers=[],baseTile=null; /* default ON */
 var fieldCv=null,fadeCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
@@ -1422,12 +1423,13 @@ function setPreset(id,anim){
 }
 /* Calm map palette: very dark navy ocean, flat slate-blue land, thin white
    wind streaks, and colour ONLY where the weather is. Rain severity ramp
-   (Ahmed, v2.1.11): a hint of blue for light rain, deepening through indigo
-   and purple to magenta, then dark red for the most severe rain.
+   (Ahmed, v2.1.12): the lightest rain is only a pale hint of blue at low
+   alpha, deepening through indigo and purple to magenta, then truly dark
+   red for the most severe rain.
    Transparent where dry. Wind carries NO colour field at all. */
 var FIELD_ALPHA={windrain:0.8,rain:0.8,temp:0.34,waves:0.36,sat:0.72};
 var SCALES={
- rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[110,175,250]],[0.5,[66,132,246]],[2,[99,88,232]],[5,[147,51,201]],[10,[190,35,120]],[20,[156,18,52]]]},
+ rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[168,205,252]],[0.5,[110,165,248]],[2,[96,102,235]],[5,[138,52,196]],[10,[168,32,104]],[20,[128,10,38]]]},
  temp:{min:24,max:34,unit:"°C",ticks:["24","26","28","30","32","34"],stops:[[24,[38,72,104]],[27,[40,96,96]],[29,[84,112,84]],[31,[152,112,64]],[34,[148,72,58]]]},
  tempAsia:{min:8,max:36,unit:"°C",ticks:["8","16","24","30","36"],stops:[[8,[34,56,88]],[16,[38,80,94]],[24,[52,102,88]],[30,[132,104,64]],[36,[148,72,58]]]},
  waves:{min:0,max:3,unit:"m",ticks:["0","0.75","1.5","2.25","3+"],stops:[[0,[20,64,84]],[1,[30,86,96]],[1.8,[72,108,84]],[2.5,[148,108,60]],[3,[148,66,54]]]},
@@ -1437,18 +1439,21 @@ var SCALES={
    positions) for the observed-rain tiles, whose grayscale value is an
    intensity, not mm/h. Precomputed 256-entry LUT: recolouring a tile is a
    table lookup, not per-pixel array maths, so playback stays smooth. */
-var RAIN_RAMP=[[0,[110,175,250]],[0.16,[66,132,246]],[0.34,[99,88,232]],[0.52,[147,51,201]],[0.72,[190,35,120]],[1,[156,18,52]]];
+var RAIN_RAMP=[[0,[168,205,252]],[0.16,[110,165,248]],[0.34,[96,102,235]],[0.52,[138,52,196]],[0.72,[168,32,104]],[1,[128,10,38]]];
 var RAIN_LUT=(function(){var lut=[];
   for(var v=0;v<256;v++){
-    var tt=Math.pow(Math.max(0,Math.min(1,(v-24)/178)),0.88),c=RAIN_RAMP[RAIN_RAMP.length-1][1];
+    /* gentler low end (v2.1.12): light intensity stays pale blue instead of
+       jumping straight to saturated indigo speckle */
+    var tt=Math.pow(Math.max(0,Math.min(1,(v-30)/185)),1.15),c=RAIN_RAMP[RAIN_RAMP.length-1][1];
     for(var k=1;k<RAIN_RAMP.length;k++){if(tt<=RAIN_RAMP[k][0]){
       var f=(tt-RAIN_RAMP[k-1][0])/((RAIN_RAMP[k][0]-RAIN_RAMP[k-1][0])||1);
       c=RAIN_RAMP[k-1][1].map(function(x,j){return Math.round(x+(RAIN_RAMP[k][1][j]-x)*f)});break}}
-    lut.push([c[0],c[1],c[2],0.34+0.66*tt]);
+    lut.push([c[0],c[1],c[2],0.16+0.84*Math.pow(tt,1.2)]);
   }return lut})();
 function rainGradientCSS(alpha){
   return "linear-gradient(90deg,"+RAIN_RAMP.map(function(r){
-    return "rgba("+r[1].join(",")+","+(alpha==null?0.95:alpha)+") "+Math.round(r[0]*100)+"%"}).join(",")+")";
+    /* legend alpha rises with severity, matching the map */
+    return "rgba("+r[1].join(",")+","+(alpha==null?(0.38+0.62*r[0]).toFixed(2):alpha)+") "+Math.round(r[0]*100)+"%"}).join(",")+")";
 }
 function scaleColor(sc,v,alpha){
   var st=sc.stops;
@@ -1985,11 +1990,28 @@ function loadLibre(){
   libreState="loading";paintMapStatus();
   jget("https://api.librewxr.net/public/weather-maps.json",15000).then(function(d){
     var past=(d.radar&&d.radar.past)||[],nowc=(d.radar&&d.radar.nowcast)||[];
-    if(!past.length)throw new Error("no rain frames");
-    libreFrames=past.map(function(f){return{time:f.time*1000,path:f.path,kind:"past"}})
-      .concat(nowc.map(function(f){return{time:f.time*1000,path:f.path,kind:"nowcast"}}));
+    /* Verify every frame against the metadata itself (v2.1.12): real epoch
+       time, a radar path whose timestamp matches that time, no duplicates,
+       nothing stale, and no nowcast frame beyond the horizon the feed
+       actually published (~1h past generation) — a frame the feed does not
+       really have must never enter the timeline and blank the layer. */
+    var gen=(+d.generated>0?+d.generated:Math.floor(Date.now()/1000));
+    var seenT={},valid=function(f,kind){
+      if(!f||!isFinite(+f.time)||+f.time<=0||typeof f.path!=="string")return null;
+      var m=f.path.match(/^\/v2\/radar\/(\d+)$/);
+      if(!m||+m[1]!==+f.time||seenT[f.time])return null;
+      if(kind==="past"&&(+f.time<gen-3*3600||+f.time>gen+900))return null;
+      if(kind==="nowcast"&&(+f.time<=gen-900||+f.time>gen+4500))return null;
+      seenT[f.time]=1;
+      return{time:+f.time*1000,path:f.path,kind:kind};
+    };
+    libreFrames=past.map(function(f){return valid(f,"past")})
+      .concat(nowc.map(function(f){return valid(f,"nowcast")}))
+      .filter(Boolean).sort(function(a,b){return a.time-b.time});
+    if(!libreFrames.some(function(f){return f.kind==="past"}))
+      throw new Error("no rain frames");
     libreLayers.forEach(function(l){if(map&&map.hasLayer(l))map.removeLayer(l)});
-    libreShown=-1;libreWanted=-1;libreReady={};
+    libreShown=-1;libreWanted=-1;libreReady={};libreStats={};libreBad={};libreWait=0;
     /* scheme 0 = grayscale intensity; canvas-recolour each tile through the
        blue -> purple -> dark-red LUT (table lookup, no per-pixel maths) */
     var Recolor=L.GridLayer.extend({createTile:function(coords,done){
@@ -2005,7 +2027,19 @@ function loadLibre(){
             px[i]=c[0];px[i+1]=c[1];px[i+2]=c[2];
             px[i+3]=Math.round(a*c[3]);
           }
-          ctx.putImageData(im,0,0);done(null,tile);
+          ctx.putImageData(im,0,0);
+          /* soften speckle: downscale then upscale with smoothing, so light
+             rain reads as a wash, not saturated dots (edges mix only with
+             in-tile neighbours, so no grid seams) */
+          var small=document.createElement("canvas");
+          small.width=small.height=128;
+          var sctx=small.getContext("2d");
+          sctx.imageSmoothingEnabled=true;sctx.imageSmoothingQuality="high";
+          sctx.drawImage(tile,0,0,128,128);
+          ctx.clearRect(0,0,256,256);
+          ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+          ctx.drawImage(small,0,0,256,256);
+          done(null,tile);
         }catch(e){done(e,tile)}
       };
       img.onerror=function(e){done(e,tile)};
@@ -2017,9 +2051,20 @@ function loadLibre(){
       var l=new Recolor({pane:"wxPane",maxNativeZoom:7,maxZoom:17,opacity:0,path:f.path,
          className:"libre-frame",
          attribution:"Rain: LibreWXR (NOAA RRQPE/ECMWF) CC-BY-4.0"});
-      l.on("load",function(){libreReady[i]=true;
-        if(libreWanted===i&&libreShown!==i)revealLibre(i)});
-      l.on("loading",function(){libreReady[i]=false});
+      l.on("tileload",function(){var st=libreStats[i]||(libreStats[i]={ok:0,err:0});st.ok++});
+      l.on("tileerror",function(){var st=libreStats[i]||(libreStats[i]={ok:0,err:0});st.err++});
+      l.on("load",function(){
+        /* Leaflet fires load even when every tile errored — that was the
+           blank frame. A frame is ready only if its tiles mostly arrived. */
+        var st=libreStats[i]||{ok:0,err:0};
+        if(st.err===0||st.ok>st.err){
+          libreReady[i]=true;delete libreBad[i];
+          if(libreWanted===i&&libreShown!==i)revealLibre(i);
+        }else{
+          libreReady[i]=false;libreBad[i]=Date.now();
+          if(libreWanted===i&&libreShown!==i)libreFrameFailed(i);
+        }
+      });
       return l;
     });
     libreState="ok";
@@ -2031,53 +2076,97 @@ function loadLibre(){
     paintMapStatus();
   });
 }
-/* Playback without flicker: the current frame stays on screen until the next
-   frame's tiles have actually loaded, then the two crossfade (CSS opacity).
-   Neighbour frames stay mounted at opacity 0, preloading in the background,
-   so play/scrub never waits on the network and never blanks between frames. */
+/* Playback without flicker and NEVER blank (v2.1.12): the current frame
+   stays fully visible until the next frame's tiles have actually loaded
+   successfully, then the two crossfade (CSS opacity). Neighbour frames —
+   including the loop-start frame while the last nowcast frame shows — stay
+   mounted at opacity 0, preloading ahead of play. A frame whose tiles fail
+   or time out is skipped (playback) or reverted from (scrub); it is never
+   revealed over a good frame. Failed frames are retried after 45s. */
+function libreIsBad(i){
+  return !!(libreBad[i]&&Date.now()-libreBad[i]<45000);
+}
+function libreNextGood(from){
+  var n=libreLayers.length;
+  for(var k=0;k<n;k++){var j=((from+k)%n+n)%n;
+    if(j!==libreShown&&!libreIsBad(j))return j}
+  return -1;
+}
 function mountLibre(j){
   var l=libreLayers[j];if(!l||!map)return;
-  if(!map.hasLayer(l)){l.setOpacity(0);l.addTo(map)}
+  if(map.hasLayer(l)){
+    /* a failed frame gets a fresh tile fetch once its retry window opens */
+    if(j!==libreShown&&libreBad[j]&&!libreIsBad(j)){
+      map.removeLayer(l);delete libreBad[j];
+    }else return;
+  }
+  libreStats[j]={ok:0,err:0};libreReady[j]=false;
+  l.setOpacity(0);l.addTo(map);
 }
 function revealLibre(i){
   if(!hasRain()||!map||libreWanted!==i)return;
-  libreShown=i;
-  var target=activeLayer==="windrain"?0.84:0.92;
+  if(i!==libreShown&&!libreReady[i])return; /* never reveal an unloaded frame */
+  libreShown=i;libreWait=0;
+  if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
+  var target=activeLayer==="windrain"?0.78:0.86;
   libreLayers.forEach(function(l,j){
     if(map.hasLayer(l))l.setOpacity(j===i?target:0)});
   var n=libreLayers.length;
-  mountLibre((i+1)%n);mountLibre((i-1+n)%n);
+  /* preload two ahead (wrap included: loop-start loads while the last
+     nowcast frame is still showing) plus one behind for scrubbing back */
+  mountLibre((i+1)%n);mountLibre((i+2)%n);mountLibre((i-1+n)%n);
   setTimeout(function(){
     libreLayers.forEach(function(l,j){
       var near=j===libreShown||j===libreWanted||
-        j===(libreShown+1)%n||j===(libreShown-1+n)%n;
+        j===(libreShown+1)%n||j===(libreShown+2)%n||j===(libreShown-1+n)%n;
       if(!near&&map&&map.hasLayer(l))map.removeLayer(l)});
   },750);
+}
+/* the wanted frame failed/timed out: keep the shown frame on screen.
+   Playing -> skip ahead to the next usable frame; scrubbing -> revert the
+   timeline to the frame still showing; nothing shown yet -> search on. */
+function libreFrameFailed(i){
+  if(!hasRain()||libreWanted!==i)return;
+  if(framePlaying||libreShown===-1){
+    var nxt=libreNextGood(i+1);
+    if(nxt===-1){ /* everything else failed: hold what is showing */
+      if(libreShown>=0){frameIdx=libreShown;libreWanted=libreShown;
+        $("#mapScrub").value=frameIdx;paintFrameTime()}
+      return;
+    }
+    frameIdx=nxt;applyFrame();return;
+  }
+  frameIdx=libreShown;libreWanted=libreShown;
+  $("#mapScrub").value=frameIdx;paintFrameTime();
 }
 function showLibreFrame(i){
   if(!map)return;
   if(!hasRain()){
-    libreWanted=-1;libreShown=-1;
+    libreWanted=-1;libreShown=-1;libreWait=0;
+    if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
     libreLayers.forEach(function(l){if(map.hasLayer(l))map.removeLayer(l)});
     return;
   }
+  if(libreIsBad(i)&&i!==libreShown){libreWanted=i;libreFrameFailed(i);return}
   libreWanted=i;
+  var n=libreLayers.length;
   mountLibre(i);
-  if(libreShown===i){revealLibre(i);return}
-  if(libreReady[i]||libreShown===-1){
-    setTimeout(function(){revealLibre(i)},40);
-    return;
-  }
+  if(n>1){mountLibre((i+1)%n);mountLibre((i+2)%n)} /* preload ahead, wrap-safe */
+  if(libreShown===i||libreReady[i]){revealLibre(i);return}
+  /* not ready: HOLD the current frame. Only the load handler reveals.
+     If tiles neither arrive nor error within 5s, treat as failed. */
   if(libreRevealTimer)clearTimeout(libreRevealTimer);
   libreRevealTimer=setTimeout(function(){
-    if(libreWanted===i&&libreShown!==i)revealLibre(i)},1100);
+    if(libreWanted===i&&libreShown!==i&&!libreReady[i]){
+      libreBad[i]=Date.now();libreFrameFailed(i);
+    }},5000);
 }
 /* ----- field rendering (smooth colour fields) ----- */
 function currentField(){
   if(!GRID)return null;
   if(activeLayer==="temp")return{g:GRID.temp,sc:GRIDKEY==="asia"?SCALES.tempAsia:SCALES.temp,alpha:FIELD_ALPHA.temp};
   if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:FIELD_ALPHA.waves};
-  if(hasRain()){var rf=GRID.rainFrames||[];return{g:rf[Math.min(frameIdx,Math.max(0,rf.length-1))],sc:SCALES.rain,alpha:activeLayer==="windrain"?0.72:0.82,rain:true}}
+  if(hasRain()){var rf=GRID.rainFrames||[];return{g:rf[Math.min(frameIdx,Math.max(0,rf.length-1))],sc:SCALES.rain,alpha:activeLayer==="windrain"?0.68:0.78,rain:true}}
   return null;
 }
 function drawField(fade){
@@ -2102,7 +2191,7 @@ function drawField(fade){
     if(v==null||(f.rain&&v<0.08)){img.data[k+3]=0;continue}
     var col=scaleColor(f.sc,v,1).match(/[\d.]+/g);
     img.data[k]=+col[0];img.data[k+1]=+col[1];img.data[k+2]=+col[2];
-    img.data[k+3]=Math.round(255*f.alpha*(f.rain?0.3+0.7*Math.min(1,Math.sqrt(v/8)):1));
+    img.data[k+3]=Math.round(255*f.alpha*(f.rain?0.18+0.82*Math.min(1,Math.sqrt(v/10)):1));
   }
   octx.putImageData(img,0,0);
   var hLa=(GRID.lats[1]-GRID.lats[0])/2,hLo=(GRID.lons[1]-GRID.lons[0])/2;
@@ -2341,15 +2430,31 @@ function applyFrame(){
 function startFramePlay(){
   if(frameCount()<=1)return;
   stopFramePlay();framePlaying=true;$("#mapPlay").textContent="⏸";
-  if(hasRain()&&libreState==="ok"&&libreLayers.length)
-    mountLibre((frameIdx+1)%libreLayers.length); /* preload next frame */
+  libreWait=0;
+  if(hasRain()&&libreState==="ok"&&libreLayers.length){
+    /* preload the next two frames, wrap-safe, before the first tick */
+    mountLibre((frameIdx+1)%libreLayers.length);
+    mountLibre((frameIdx+2)%libreLayers.length);
+  }
   frameTimer=setInterval(function(){
     if(document.hidden||!mapVisible)return;
+    if(hasRain()&&libreState==="ok"&&libreLayers.length){
+      /* wanted frame still loading: hold the shown frame (timeline too)
+         for up to two ticks, then skip the missing frame entirely */
+      if(libreWanted>=0&&libreWanted!==libreShown&&!libreReady[libreWanted]){
+        if(++libreWait<3)return;
+        libreWait=0;libreBad[libreWanted]=Date.now();
+        libreFrameFailed(libreWanted);return;
+      }
+      var nxt=libreNextGood(frameIdx+1);
+      if(nxt===-1)return; /* all other frames failed: hold, never blank */
+      frameIdx=nxt;applyFrame();return;
+    }
     frameIdx=(frameIdx+1)%Math.max(1,frameCount());applyFrame();
   },activeLayer==="sat"?950:hasRain()&&libreState==="ok"?1500:1600);
 }
 function stopFramePlay(){
-  if(frameTimer)clearInterval(frameTimer);frameTimer=null;framePlaying=false;
+  if(frameTimer)clearInterval(frameTimer);frameTimer=null;framePlaying=false;libreWait=0;
   var b=$("#mapPlay");if(b)b.textContent="▶";
 }
 function layerFailed(){
@@ -2538,6 +2643,7 @@ function refreshMapLabels(){
     className:"",iconSize:[150,30],iconAnchor:[75,compact?24:34],
     html:'<div class="place-pin'+(compact?" compact":"")+'">'+esc(placeName())+
       (pt!=null?' <span class="num">'+num(pt,1)+"°</span>":"")+"</div>"})}).addTo(map);
+  updateCycEdge(); /* place pill moved: keep the cyclone pill clear of it */
 }
 /* ---------- tropical cyclones (GDACS, official) + early-watch lows ----------
    GDACS MAP feed (CORS-open, verified 2026-12-17): track segments with
@@ -2696,9 +2802,10 @@ function updateCycEdge(){
   el.innerHTML="";
   if(!map||!cyclones.length)return;
   var sz=map.getSize(),box=map.getContainer().getBoundingClientRect();
-  /* legend (bottom-left) and layer pills (bottom-right) are obstacles:
-     an off-view pill must sit fully inside the map and clear of both */
-  var obstacles=["#mapLegend","#layerRow"].map(function(sel){
+  /* legend (bottom-left), layer pills (bottom-right) and the place/temp
+     pill (e.g. Hulhumalé) are obstacles: an off-view cyclone pill must sit
+     fully inside the map and clear of all of them */
+  var obstacles=["#mapLegend","#layerRow",".place-pin"].map(function(sel){
     var o=$(sel);if(!o||!o.offsetWidth)return null;
     var r=o.getBoundingClientRect();
     return{left:r.left-box.left,top:r.top-box.top,right:r.right-box.left,bottom:r.bottom-box.top};
@@ -2719,10 +2826,30 @@ function updateCycEdge(){
     var hw=b.offsetWidth/2,hh=b.offsetHeight/2;
     var x=Math.max(hw+8,Math.min(sz.x-hw-8,pt.x));
     var y=Math.max(hh+8,Math.min(sz.y-hh-8,pt.y));
-    for(var pass=0;pass<3;pass++)obstacles.forEach(function(o){
-      if(x+hw>o.left-6&&x-hw<o.right+6&&y+hh>o.top-6&&y-hh<o.bottom+6)
-        y=Math.max(hh+8,o.top-hh-10);
-    });
+    function overlap(cx,cy){
+      var area=0;
+      obstacles.forEach(function(o){
+        var ox=Math.min(cx+hw,o.right+6)-Math.max(cx-hw,o.left-6);
+        var oy=Math.min(cy+hh,o.bottom+6)-Math.max(cy-hh,o.top-6);
+        if(ox>0&&oy>0)area+=ox*oy;
+      });
+      return area;
+    }
+    for(var pass=0;pass<4&&overlap(x,y)>0;pass++){
+      var o=obstacles.filter(function(q){
+        return x+hw>q.left-6&&x-hw<q.right+6&&y+hh>q.top-6&&y-hh<q.bottom+6})[0];
+      if(!o)break;
+      /* try above / below / left / right of the obstacle, keep the
+         in-map candidate with the least remaining overlap */
+      var cands=[[x,o.top-hh-10],[x,o.bottom+hh+10],
+                 [o.left-hw-10,y],[o.right+hw+10,y]].map(function(c){
+        return[Math.max(hw+8,Math.min(sz.x-hw-8,c[0])),
+               Math.max(hh+8,Math.min(sz.y-hh-8,c[1]))]});
+      cands.sort(function(a,b){
+        return overlap(a[0],a[1])-overlap(b[0],b[1])||
+          Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y)});
+      x=cands[0][0];y=cands[0][1];
+    }
     b.style.left=x+"px";b.style.top=y+"px";
   });
 }
