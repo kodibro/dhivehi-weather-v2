@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.15 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.16 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -22,12 +22,18 @@ body.big{--fs:20px}
 a{color:#9fdcff}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-#alertStrip{display:none;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:700;font-size:1.05em;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#alertStrip{display:none;border-radius:12px;padding:9px 13px;margin:0 0 8px;font-weight:700;font-size:.98em;line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.35)}
 #alertStrip.show{display:block}
 #alertStrip.green{background:#16a34a;color:#fff}#alertStrip.white{background:#f8fafc;color:#0b2a3f}
-#alertStrip.yellow{background:#facc15;color:#3a2c00}#alertStrip.orange{background:#f97316;color:#fff}
+#alertStrip.yellow{background:#facc15;color:#3a2c00}#alertStrip.orange{background:#ea580c;color:#fff}
 #alertStrip.red{background:#dc2626;color:#fff}
-#alertStrip small{display:block;font-weight:400;opacity:.92}
+#alertStrip.none{background:rgba(20,83,45,.85);color:#dcfce7;border:1px solid rgba(134,239,172,.45)}
+#alertStrip.fail{background:rgba(51,65,85,.92);color:#e2e8f0;border:1px solid rgba(148,163,184,.5)}
+#alertStrip small{display:block;font-weight:400;opacity:.94;margin-top:2px}
+#alertStrip .lvl{display:inline-block;border-radius:6px;padding:0 8px;margin-inline-end:7px;background:rgba(0,0,0,.22);font-weight:900;letter-spacing:.02em}
+#alertStrip.white .lvl{background:#0b2a3f;color:#fff}#alertStrip.yellow .lvl{background:rgba(58,44,0,.85);color:#facc15}
+#alertStrip .lastlvl{display:inline-block;border-radius:6px;padding:0 7px;background:rgba(248,250,252,.16);color:#e2e8f0;font-weight:700}
+#alertStrip a{color:inherit;font-weight:900;text-decoration:underline}
 .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .brand{font-size:1.35em;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .brand .ver{font-size:.55em;color:var(--accent);font-weight:700;vertical-align:super}
@@ -214,7 +220,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 </div>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.15</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.16</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -236,6 +242,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     <p class="sub" id="mapSub"></p>
     <div class="pbody">
       <div class="presetrow" id="presetRow" role="group" aria-label="Map region"></div>
+      <div id="alertStrip" class="show none" role="alert">MMS alert: checking… · <a href="tel:115">NDMA 115</a></div>
       <div class="mapwrap" id="mapWrap">
         <div id="map"></div>
         <div class="mapctl tr"><button id="mapExpand" type="button" aria-pressed="false"></button><button id="mapLock" type="button" style="display:none"></button></div>
@@ -256,7 +263,6 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
       <div class="cyc-panel" id="cycPanel"></div>
     </div>
   </section>
-  <div id="alertStrip" role="alert"></div>
 <section class="panel"><div class="hero" id="hero"><p class="note" id="loadingNote"></p></div></section>
   <section class="panel" data-panel="verdict">
     <h2><span id="verdictTitle"></span><button class="collapse" data-collapse></button></h2>
@@ -313,17 +319,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.15</p>
+    <p class="num">Dhivehi Weather v2.1.16</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.15 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.16 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.15";
+var VERSION="2.1.16";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -355,7 +361,7 @@ modelSrc:"Forecast model (Open-Meteo, ECMWF blend) for exact coordinates",obsSrc
 verdict:"🌊 Sea verdict — boat & fishing",verdictSub:"A plain call from wind, gusts and wave height. Official MMS warnings always win.",
 safe:"SAFE",caution:"CAUTION",rough:"ROUGH",vSafe:"Fine for small boats and fishing trips.",vCaution:"Workable, but expect a bumpy ride. Small boats take care.",vRough:"Rough sea — small boats should stay in. Follow MMS.",
 rain4:"🌧️ Rain · next 4 hours",sea:"🌊 Sea & tide",wave:"Wave height",waveDir:"Wave direction",wavePeriod:"Wave period",sst:"Sea temperature",swell:"Swell",current:"Ocean current",tide:"Sea level (model)",
-alerts:"⚠️ Government alerts (MMS)",noAlerts:"No active MMS alert right now.",alertsFail:"MMS alerts could not be read right now — nothing is invented. Check the official feed:",
+alerts:"⚠️ Government alerts (MMS)",noAlerts:"🟢 No active MMS alert",alertChecking:"MMS alert: checking…",lastAlert:"Last alert",expiredWord:"expired",checkedWord:"checked",issuedWord:"issued",alertWord:"ALERT",alertsFail:"MMS alerts could not be read right now — nothing is invented. Check the official feed:",
 valid:"Valid",area:"Area",official:"Official MMS CAP feed",
 hourly:"🕐 Next 24 hours & rain · 48 hours",hourlySub:"Same model, same numbers as every other panel.",rain48total:"Total rain next 48h",heaviest:"Heaviest hour",
 days:"📅 7-day forecast",models:"🧭 Do the models agree?",modelsSub:"Tropical showers are small — models place them differently. Here is the honest spread for the next 24 hours, not one pretend number.",
@@ -390,7 +396,7 @@ modelSrc:"ފޯރްކާސްޓް މޮޑެލް (Open-Meteo) — ހަގީގީ ކޯއ
 verdict:"🌊 ކަނޑުގެ ހާލަތު — ބޯޓު އަދި މަސްވެރިކަން",verdictSub:"ވައި، ވައި ބާރުވުން އަދި ރާޅުގެ މަތިން ކަނޑުގެ ހާލަތު. MMS އެލާޓަށް އެންމެ ފުރަތަމަ ތަބާވޭ.",
 safe:"ރައްކާތެރި",caution:"އިހްތިޔާތު",rough:"ބާރު ކަނޑު",vSafe:"ކުދި ބޯޓާއި މަސްވެރިކަމަށް ރަނގަޅު.",vCaution:"ދެވޭނެ، އެކަމަކު ކަނޑު ބާރުވާނެ. ކުދި ބޯޓު އިހްތިޔާތުން.",vRough:"ކަނޑު ބާރު — ކުދި ބޯޓު ނުނިކުމޭ. MMS އަށް ތަބާވޭ.",
 rain4:"🌧️ ވާރޭ · ކުރިޔަށް އޮތް 4 ގަޑިއިރު",sea:"🌊 ކަނޑު އަދި ދިޔަ",wave:"ރާޅުގެ މަތި",waveDir:"ރާޅުގެ ދިމާ",wavePeriod:"ރާޅުގެ ވަގުތު",sst:"ކަނޑުގެ ފިނިހޫނުމިން",swell:"ސްވެލް",current:"ކަނޑުގެ ކަރަންޓް",tide:"ދިޔަ ބާރު (މޮޑެލް)",
-alerts:"⚠️ ސަރުކާރުގެ އެލާޓް (MMS)",noAlerts:"މިހާރު MMS އެލާޓެއް ނެތް.",alertsFail:"MMS އެލާޓް މިހާރު ނުކިޔޭ — އެއްޗެއް ހަދާފައެއް ނުވާނެ. ރަސްމީ ފީޑު ބަލާ:",
+alerts:"⚠️ ސަރުކާރުގެ އެލާޓް (MMS)",noAlerts:"🟢 މިހާރު MMS އެލާޓެއް ނެތް",alertChecking:"MMS އެލާޓް ބަލަމުން…",lastAlert:"އެންމެ ފަހު އެލާޓް",expiredWord:"މުއްދަތު ހަމަވީ",checkedWord:"ބެލުނީ",issuedWord:"ނެރުނީ",alertWord:"އެލާޓް",alertsFail:"MMS އެލާޓް މިހާރު ނުކިޔޭ — އެއްޗެއް ހަދާފައެއް ނުވާނެ. ރަސްމީ ފީޑު ބަލާ:",
 valid:"ބާރުވެފައިވަނީ",area:"ސަރަހައްދު",official:"ރަސްމީ MMS CAP ފީޑު",
 hourly:"🕐 ކުރިޔަށް އޮތް 24 ގަޑިއިރު އަދި ވާރޭ · 48 ގަޑިއިރު",hourlySub:"އެއް މޮޑެލް، އެއް ނަންބަރު — ހުރިހާ ޕެނަލަކަށް.",rain48total:"48 ގަޑިއިރުގެ ޖުމްލަ ވާރޭ",heaviest:"އެންމެ ބާރު ގަޑި",
 days:"📅 ކުރިޔަށް އޮތް 7 ދުވަސް",models:"🧭 މޮޑެލްތައް އެއްބަސްވޭތޯ؟",modelsSub:"ޓްރޮޕިކަލް ވާރޭ ކުދި — މޮޑެލްތަކުން ތަފާތު ތަނެއްގައި ދައްކައި. 24 ގަޑިއިރުގެ ހަގީގީ ތަފާތު މިތާ، އެއް ނަންބަރެއް ނޫން.",
@@ -459,7 +465,7 @@ function loadAll(){
       .then(function(d){D.rainbow=d}).catch(function(){D.rainbow=null}),
     fetchT("https://metar.vatsim.net/VRMM",12000).then(function(r){return r.text()})
       .then(function(s){D.metar=parseMetar(s.trim())}).catch(function(){D.metar=null}),
-    jget(GOV_URL+"?t="+Math.floor(Date.now()/300000),12000).then(function(d){D.gov=d}).catch(function(){D.gov=null}),
+    jget(GOV_URL+"?t="+Math.floor(Date.now()/300000),12000).then(function(d){D.gov=d;D.govTried=true}).catch(function(){D.gov=null;D.govTried=true}),
     jget("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+place.lat+"&longitude="+place.lon+"&current=us_aqi,pm2_5",12000)
       .then(function(d){D.aq=d}).catch(function(){D.aq=null})
   ];
@@ -582,38 +588,84 @@ function renderSea(){
     stat(t("tide"),'<span class="num">'+(m.sea_level_height_msl>=0?"+":"")+num(m.sea_level_height_msl,2)+' m</span>')+
     '</div><p class="note">Open-Meteo Marine · '+esc(t("updated"))+' <span class="num">'+fmtTime(new Date(D.at||Date.now()))+'</span></p>';
 }
-function alertLevel(g){
-  var s=JSON.stringify(g||{}).toLowerCase();
-  if(/red/.test(s))return"red";if(/orange/.test(s))return"orange";
-  if(/yellow/.test(s))return"yellow";if(/green/.test(s))return"green";return"white";
+function alertLevel(a){
+  /* level from the level/headline fields ONLY: scanning the whole record
+     matched "red" inside "declared" and painted a Green alert red */
+  var s=String((a&&a.level)||"")+" "+String((a&&a.headline)||"");
+  s=s.toLowerCase();
+  if(/\bred\b/.test(s))return"red";if(/\borange\b/.test(s))return"orange";
+  if(/\byellow\b/.test(s))return"yellow";if(/\bwhite\b/.test(s))return"white";
+  if(/\bgreen\b/.test(s))return"green";return"white";
 }
+var ALERT_ICON={white:"⚪",yellow:"🟡",orange:"🟠",red:"🔴",green:"🟢"};
+var ALERT_RANK={red:5,orange:4,yellow:3,white:2,green:1};
+function alertWhen(d){return fmtDay(d)+" "+fmtTime(d)}
 function renderAlerts(){
+  /* The strip sits just on top of the map and ALWAYS shows the state:
+     an active alert in its level colour, or plainly that there is none
+     (with the last alert's expiry) — never silently missing (v2.1.16:
+     the White alert expired 06:15 and the strip simply vanished). */
   var strip=$("#alertStrip"),body=$("#alertsBody"),g=D.gov;
-  var cur=g&&(g.nowInEffect||g.current||null);
-  var list=g&&(g.alerts||g.active||[]);
-  if(!Array.isArray(list))list=[];
-  var now=Date.now();
-  list=list.filter(function(a){var e=a.expires||a.end;return!e||new Date(e).getTime()>now});
-  if(cur&&!list.length)list=[cur];
+  var ndma=' · <a href="tel:115">NDMA <span class="num">115</span></a>';
+  if(!g&&!D.govTried){
+    strip.className="show none";
+    strip.innerHTML=esc(t("alertChecking"))+ndma;
+    body.innerHTML='<p class="note">'+esc(t("alertChecking"))+'</p>';
+    return;
+  }
   if(!g){
-    strip.className="";strip.innerHTML="";
+    strip.className="show fail";
+    strip.innerHTML="⚠️ "+esc(t("alertsFail"))+
+      ' <a href="https://cap.meteorology.gov.mv/rss/alerts/" target="_blank" rel="noopener">cap.meteorology.gov.mv</a>'+
+      "<small>"+esc(t("checkedWord"))+' <span class="num">'+alertWhen(new Date())+"</span> ("+esc(t("mvt"))+")"+ndma+"</small>";
     body.innerHTML='<p class="note">'+esc(t("alertsFail"))+' <a href="https://cap.meteorology.gov.mv/rss/alerts/" target="_blank" rel="noopener">cap.meteorology.gov.mv</a></p>';
     return;
   }
-  if(!list.length){
-    strip.className="show green";strip.innerHTML="🟢 "+esc(t("noAlerts"));
-    body.innerHTML='<p class="note">'+esc(t("noAlerts"))+' · '+esc(t("official"))+'</p>';return;
+  var now=Date.now();
+  var all=(Array.isArray(g.alerts)?g.alerts:[]).slice();
+  if(g.nowInEffect&&!all.some(function(a){return a.url&&a.url===g.nowInEffect.url}))all.unshift(g.nowInEffect);
+  var active=all.filter(function(a){var e=a.expires||a.end;return!e||new Date(e).getTime()>now});
+  active.sort(function(a,b){return (ALERT_RANK[alertLevel(b)]-ALERT_RANK[alertLevel(a)])||
+    (new Date(b.issuedAt||b.onset||0)-new Date(a.issuedAt||a.onset||0))});
+  var checked=g.checkedAt||g.generatedAt;
+  var checkedBit=checked?" · "+esc(t("checkedWord"))+' <span class="num">'+alertWhen(new Date(checked))+"</span> ("+esc(t("mvt"))+")":"";
+  if(!active.length){
+    var past=all.filter(function(a){return a.expires||a.end})
+      .sort(function(a,b){return new Date(b.expires||b.end)-new Date(a.expires||a.end)});
+    var last=past[0],lastBit="";
+    if(last){
+      var ll=alertLevel(last);
+      lastBit="<small>"+esc(t("lastAlert"))+': <span class="lastlvl">'+ALERT_ICON[ll]+" "+
+        esc(ll.charAt(0).toUpperCase()+ll.slice(1))+"</span> "+esc(t("expiredWord"))+
+        ' <span class="num">'+alertWhen(new Date(last.expires||last.end))+"</span>"+
+        (last.area?" ("+esc(last.area)+")":"")+checkedBit+ndma+"</small>";
+    }else lastBit="<small>"+checkedBit.replace(/^ · /,"")+ndma+"</small>";
+    strip.className="show none";
+    strip.innerHTML=esc(t("noAlerts"))+lastBit;
+    body.innerHTML='<p class="note">'+esc(t("noAlerts"))+
+      (last?" · "+esc(t("lastAlert"))+" "+esc(alertLevel(last))+" "+esc(t("expiredWord"))+
+        ' <span class="num">'+alertWhen(new Date(last.expires||last.end))+"</span>"+
+        (last.area?" ("+esc(last.area)+")":""):"")+
+      ' · '+esc(t("official"))+'</p>';
+    return;
   }
-  var a=list[0],lvl=alertLevel(a);
+  var a=active[0],lvl=alertLevel(a);
   strip.className="show "+lvl;
-  strip.innerHTML="⚠️ "+esc(a.headline||a.title||"MMS Alert")+"<small>"+esc(a.description||a.summary||"")+
-    (a.area?" · "+esc(a.area):"")+"</small>";
-  body.innerHTML=list.map(function(x){
-    return '<div class="stat" style="margin-bottom:10px"><b>'+esc(x.headline||x.title||"MMS Alert")+'</b><br>'+esc(x.description||x.summary||"")+
+  strip.innerHTML='<span class="lvl">'+ALERT_ICON[lvl]+" "+esc(lvl.toUpperCase())+" "+esc(t("alertWord"))+"</span>"+
+    esc(a.description||a.headline||a.title||"MMS Alert")+
+    "<small>"+(a.area?esc(a.area)+" · ":"")+
+    ((a.onset||a.expires)?esc(t("valid"))+': <span class="num">'+
+      (a.onset?alertWhen(new Date(a.onset)):"")+" → "+
+      (a.expires?alertWhen(new Date(a.expires)):"")+"</span> · ":"")+
+    (a.issuedAt?esc(t("issuedWord"))+' <span class="num">'+alertWhen(new Date(a.issuedAt))+"</span>":"")+
+    checkedBit+ndma+"</small>";
+  body.innerHTML=active.map(function(x){
+    var xl=alertLevel(x);
+    return '<div class="stat" style="margin-bottom:10px"><b>'+ALERT_ICON[xl]+" "+esc(x.headline||x.title||"MMS Alert")+'</b><br>'+esc(x.description||x.summary||"")+
     (x.area?'<br><span class="note">'+esc(t("area"))+": "+esc(x.area)+"</span>":"")+
     ((x.onset||x.expires)?'<br><span class="note">'+esc(t("valid"))+': <span class="num">'+
-      (x.onset?fmtDay(new Date(x.onset))+" "+fmtTime(new Date(x.onset)):"")+" → "+
-      (x.expires?fmtDay(new Date(x.expires))+" "+fmtTime(new Date(x.expires)):"")+"</span></span>":"")+"</div>";
+      (x.onset?alertWhen(new Date(x.onset)):"")+" → "+
+      (x.expires?alertWhen(new Date(x.expires)):"")+"</span></span>":"")+"</div>";
   }).join("")+'<p class="note">'+esc(t("official"))+' · <a href="https://cap.meteorology.gov.mv/active_alerts" target="_blank" rel="noopener">MMS</a></p>';
 }
 function renderHourlyDays(){
@@ -757,7 +809,7 @@ var GRID=null,GRIDKEY="asia",activePreset="asia",refLayer=null;
 var satLayers=[],satFrames=[],satState="idle",satReady={},satWait=0;
 var libreLayers=[],libreFrames=[],libreState="idle",libreLastFail=0; /* observed rain */
 var libreShown=-1,libreWanted=-1,libreReady={},libreRevealTimer=null; /* double-buffer state */
-var libreStats={},libreBad={},libreWait=0; /* per-frame tile ok/err, failed frames, play hold count */
+var libreStats={},libreBad={},libreWait=0,libreWaitOk=0,libreFadeTimer=null; /* per-frame tile ok/err, failed frames, play hold count/progress, crossfade hold */
 var libreSig=[]; /* per-frame tile content signatures, for duplicate-frame skipping */
 var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[],tapMarker=null;
 var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[],landLayers=[],baseTile=null; /* default ON */
@@ -1446,7 +1498,7 @@ var FIELD_ALPHA={windrain:0.85,rain:0.92,temp:0.62,sat:0.72};
 var SCALES={
  rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[168,205,252]],[0.5,[110,165,248]],[2,[96,102,235]],[5,[138,52,196]],[10,[168,32,104]],[20,[128,10,38]]]},
  temp:{min:0,max:36,unit:"°C",tickVals:[0,9,18,27,36],stops:[[0,[45,82,145]],[9,[52,128,168]],[15,[52,155,140]],[20,[92,170,102]],[24,[170,190,80]],[27,[235,195,72]],[30,[242,140,54]],[33,[226,84,46]],[36,[168,36,36]]]},
- sat:{min:0,max:1,unit:"cloud-top °C ≈",tickVals:[0,0.2,0.4,0.6,0.8,1],ticks:["+20°","","−20°","","−50°","−80°"],stops:[[0,[96,110,126]],[0.5,[70,104,92]],[0.75,[152,118,70]],[1,[148,72,58]]]}
+ sat:{min:0,max:1,unit:"cloud-top °C ≈",tickVals:[0,0.4,1],ticks:["+20°","−20°","−80°"],stops:[[0,[96,110,126]],[0.5,[70,104,92]],[0.75,[152,118,70]],[1,[148,72,58]]]}
 };
 /* Same ramp in normalized 0..1 intensity (sqrt of mm/h, matching the legend
    positions) for the observed-rain tiles, whose grayscale value is an
@@ -2141,27 +2193,58 @@ function loadLibre(){
 function libreIsBad(i){
   return !!(libreBad[i]&&Date.now()-libreBad[i]<45000);
 }
+function libreTarget(){return activeLayer==="windrain"?0.85:0.92}
+function libreAssertShown(){
+  /* rain must be visible on EVERY playing frame: re-assert the shown
+     frame's opacity whenever playback holds, waits or pauses */
+  if(libreShown>=0&&libreLayers[libreShown]&&map&&map.hasLayer(libreLayers[libreShown]))
+    libreLayers[libreShown].setOpacity(libreTarget());
+}
+function libreSigCount(sig,z){
+  var n=0,prefix=z+"/";for(var k in sig)if(k.indexOf(prefix)===0)n++;return n;
+}
 function libreDupOfShown(i){
-  /* true only when every tile both frames have loaded at the finest
-     common zoom is content-identical — i.e. revealing i would show
-     exactly what is already on screen at this viewport */
-  if(i===libreShown||libreShown<0)return false;
+  /* Duplicate only on COMPLETE evidence at the current tile zoom: both
+     frames must have (nearly) every visible tile loaded and identical.
+     v2.1.15 compared whatever tiles happened to be common — a partly
+     loaded frame whose few loaded tiles were empty ocean counted as a
+     duplicate, playback jumped past the preloaded frames to unmounted
+     ones, and rain was mostly absent while playing (back on pause). */
+  if(i===libreShown||libreShown<0||!map)return false;
   var a=libreSig[libreShown],b=libreSig[i];
   if(!a||!b)return false;
-  var common=[],maxZ=-1,k;
-  for(k in b)if(a[k]!=null){common.push(k);var z=+k.split("/")[0];if(z>maxZ)maxZ=z}
-  if(!common.length)return false;
-  for(var c=0;c<common.length;c++){
-    k=common[c];
-    if(+k.split("/")[0]===maxZ&&a[k]!==b[k])return false;
+  var z=Math.min(7,Math.round(map.getZoom())),prefix=z+"/";
+  var ca=libreSigCount(a,z),cb=libreSigCount(b,z);
+  if(ca<3||cb<ca*0.9)return false;
+  var common=0,k;
+  for(k in b){
+    if(k.indexOf(prefix)!==0||a[k]==null)continue;
+    common++;if(a[k]!==b[k])return false;
   }
-  return true;
+  return common>=ca*0.9;
+}
+function librePreload(from,count){
+  var n=libreLayers.length;if(!n)return;
+  for(var k=0;k<count;k++)mountLibre(((from+k)%n+n)%n);
 }
 function libreNextGood(from){
+  /* only a frame that is mounted AND fully loaded AND genuinely
+     different may become the next playing frame; anything else holds
+     the current frame on screen while it preloads */
   var n=libreLayers.length;
+  librePreload(from,3);
   for(var k=0;k<n;k++){var j=((from+k)%n+n)%n;
-    if(j!==libreShown&&!libreIsBad(j)&&!libreDupOfShown(j))return j}
+    if(j!==libreShown&&!libreIsBad(j)&&libreReady[j]&&map&&map.hasLayer(libreLayers[j])&&
+       !libreDupOfShown(j))return j}
   return -1;
+}
+function libreAllSettledDup(){
+  /* true only when every other frame is failed or loaded-and-identical:
+     then there is honestly nothing different to play. Frames still
+     loading mean hold, never stop and never blank. */
+  return libreLayers.every(function(l,j){
+    return j===libreShown||libreIsBad(j)||
+      (libreReady[j]&&map&&map.hasLayer(l)&&libreDupOfShown(j))});
 }
 function mountLibre(j){
   var l=libreLayers[j];if(!l||!map)return;
@@ -2176,70 +2259,82 @@ function mountLibre(j){
 }
 function revealLibre(i){
   if(!hasRain()||!map||libreWanted!==i)return;
-  if(i!==libreShown&&!libreReady[i])return; /* never reveal an unloaded frame */
+  if(i!==libreShown&&!libreReady[i]){libreAssertShown();return} /* never reveal an unloaded frame */
   if(framePlaying&&libreDupOfShown(i)){
-    /* identical to what is showing at this zoom: not a playback step.
-       Advance to the next genuinely different frame; if there is none,
-       stop on the current frame rather than loop the same picture. */
+    /* identical to what is showing at this zoom: not a playback step */
     var nxt=libreNextGood(i+1);
-    if(nxt===-1){frameIdx=libreShown;libreWanted=libreShown;stopFramePlay();
-      $("#mapScrub").value=frameIdx;paintFrameTime();return}
-    frameIdx=nxt;applyFrame();return;
+    if(nxt!==-1){frameIdx=nxt;applyFrame();return}
+    frameIdx=libreShown;libreWanted=libreShown;
+    $("#mapScrub").value=frameIdx;paintFrameTime();libreAssertShown();
+    if(libreAllSettledDup())stopFramePlay();
+    return;
   }
-  libreShown=i;libreWait=0;
+  var prev=libreShown;
+  libreShown=i;libreWait=0;libreWaitOk=0;
   if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
-  var target=activeLayer==="windrain"?0.85:0.92;
+  if(libreFadeTimer){clearTimeout(libreFadeTimer);libreFadeTimer=null}
+  var target=libreTarget();
   libreLayers.forEach(function(l,j){
-    if(map.hasLayer(l))l.setOpacity(j===i?target:0)});
+    if(!map.hasLayer(l))return;
+    if(j===i||j===prev)l.setOpacity(target); /* old frame holds full while new fades in */
+    else l.setOpacity(0)});
+  if(prev>=0&&prev!==i){
+    libreFadeTimer=setTimeout(function(){
+      libreFadeTimer=null;
+      if(prev!==libreShown&&prev!==libreWanted&&map&&map.hasLayer(libreLayers[prev]))
+        libreLayers[prev].setOpacity(0);
+    },550);
+  }
   var n=libreLayers.length;
-  /* preload two ahead (wrap included: loop-start loads while the last
-     nowcast frame is still showing) plus one behind for scrubbing back */
-  mountLibre((i+1)%n);mountLibre((i+2)%n);mountLibre((i-1+n)%n);
+  /* preload three ahead (wrap included) plus one behind for scrubbing */
+  librePreload(i+1,3);mountLibre((i-1+n)%n);
   setTimeout(function(){
     libreLayers.forEach(function(l,j){
-      var near=j===libreShown||j===libreWanted||
-        j===(libreShown+1)%n||j===(libreShown+2)%n||j===(libreShown-1+n)%n;
-      if(!near&&map&&map.hasLayer(l))map.removeLayer(l)});
-  },750);
+      var near=j===libreShown||j===libreWanted;
+      for(var d=-1;d<=3&&!near;d++)near=j===((libreShown+d)%n+n)%n;
+      if(!near&&map&&map.hasLayer(l)){map.removeLayer(l);libreReady[j]=false}});
+  },900);
 }
 /* the wanted frame failed/timed out: keep the shown frame on screen.
-   Playing -> skip ahead to the next usable frame; scrubbing -> revert the
-   timeline to the frame still showing; nothing shown yet -> search on. */
+   Playing -> skip to the next loaded different frame, or hold while
+   frames preload; scrubbing -> revert to the frame still showing. */
 function libreFrameFailed(i){
   if(!hasRain()||libreWanted!==i)return;
   if(framePlaying||libreShown===-1){
     var nxt=libreNextGood(i+1);
-    if(nxt===-1){ /* everything else failed: hold what is showing */
+    if(nxt===-1){
       if(libreShown>=0){frameIdx=libreShown;libreWanted=libreShown;
-        $("#mapScrub").value=frameIdx;paintFrameTime()}
+        $("#mapScrub").value=frameIdx;paintFrameTime();libreAssertShown()}
+      librePreload(i+1,3);
       return;
     }
     frameIdx=nxt;applyFrame();return;
   }
   frameIdx=libreShown;libreWanted=libreShown;
-  $("#mapScrub").value=frameIdx;paintFrameTime();
+  $("#mapScrub").value=frameIdx;paintFrameTime();libreAssertShown();
 }
 function showLibreFrame(i){
   if(!map)return;
   if(!hasRain()){
     libreWanted=-1;libreShown=-1;libreWait=0;
     if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
+    if(libreFadeTimer){clearTimeout(libreFadeTimer);libreFadeTimer=null}
     libreLayers.forEach(function(l){if(map.hasLayer(l))map.removeLayer(l)});
     return;
   }
   if(libreIsBad(i)&&i!==libreShown){libreWanted=i;libreFrameFailed(i);return}
   libreWanted=i;
-  var n=libreLayers.length;
-  mountLibre(i);
-  if(n>1){mountLibre((i+1)%n);mountLibre((i+2)%n)} /* preload ahead, wrap-safe */
+  mountLibre(i);librePreload(i+1,3); /* preload ahead, wrap-safe */
   if(libreShown===i||libreReady[i]){revealLibre(i);return}
-  /* not ready: HOLD the current frame. Only the load handler reveals.
-     If tiles neither arrive nor error within 5s, treat as failed. */
+  /* not ready: HOLD the current frame at full opacity. Only the load
+     handler reveals. If tiles neither arrive nor error within 6s,
+     treat as failed. */
+  libreAssertShown();
   if(libreRevealTimer)clearTimeout(libreRevealTimer);
   libreRevealTimer=setTimeout(function(){
     if(libreWanted===i&&libreShown!==i&&!libreReady[i]){
       libreBad[i]=Date.now();libreFrameFailed(i);
-    }},5000);
+    }},6000);
 }
 /* ----- field rendering (smooth colour fields) ----- */
 function currentField(){
@@ -2536,12 +2631,9 @@ function applyFrame(){
 function startFramePlay(){
   if(frameCount()<=1)return;
   stopFramePlay();framePlaying=true;$("#mapPlay").textContent="⏸";
-  libreWait=0;
-  if(hasRain()&&libreState==="ok"&&libreLayers.length){
-    /* preload the next two frames, wrap-safe, before the first tick */
-    mountLibre((frameIdx+1)%libreLayers.length);
-    mountLibre((frameIdx+2)%libreLayers.length);
-  }
+  libreWait=0;libreWaitOk=0;libreAssertShown();
+  if(hasRain()&&libreState==="ok"&&libreLayers.length)
+    librePreload(frameIdx+1,3); /* preload ahead, wrap-safe, before first tick */
   frameTimer=setInterval(function(){
     if(document.hidden||!mapVisible)return;
     if(activeLayer==="sat"){
@@ -2556,21 +2648,24 @@ function startFramePlay(){
       frameIdx=cand;applyFrame();return;
     }
     if(hasRain()&&libreState==="ok"&&libreLayers.length){
-      /* wanted frame still loading: hold the shown frame (timeline too)
-         for up to two ticks, then skip the missing frame entirely */
+      libreAssertShown(); /* rain visible on every playing frame */
+      /* wanted frame still loading: hold the shown frame (timeline too).
+         Tile progress resets the wait — a slow recolour is not a failure. */
       if(libreWanted>=0&&libreWanted!==libreShown&&!libreReady[libreWanted]){
-        if(++libreWait<3)return;
-        libreWait=0;libreBad[libreWanted]=Date.now();
+        var okSoFar=(libreStats[libreWanted]||{}).ok||0;
+        if(okSoFar>libreWaitOk){libreWaitOk=okSoFar;libreWait=0;return}
+        if(++libreWait<5)return;
+        libreWait=0;libreWaitOk=0;libreBad[libreWanted]=Date.now();
         libreFrameFailed(libreWanted);return;
       }
       var nxt=libreNextGood(frameIdx+1);
       if(nxt===-1){
-        /* every other frame is identical at this zoom (e.g. a dry day):
-           stop honestly instead of "playing" one frozen picture.
-           Failures alone still hold — they may recover on retry. */
-        var anyUsable=libreLayers.some(function(l,j){
-          return j!==libreShown&&!libreIsBad(j)});
-        if(anyUsable)stopFramePlay();
+        /* no loaded different frame yet: hold this frame and preload.
+           Stop only when every other frame is loaded-and-identical
+           (e.g. a dry day) — never "play" one frozen picture, and
+           never blank while frames are still loading. */
+        librePreload(frameIdx+1,4);
+        if(libreAllSettledDup())stopFramePlay();
         return;
       }
       frameIdx=nxt;applyFrame();return;
@@ -2579,8 +2674,18 @@ function startFramePlay(){
   },activeLayer==="sat"?950:hasRain()&&libreState==="ok"?1500:1600);
 }
 function stopFramePlay(){
-  if(frameTimer)clearInterval(frameTimer);frameTimer=null;framePlaying=false;libreWait=0;
+  if(frameTimer)clearInterval(frameTimer);frameTimer=null;framePlaying=false;libreWait=0;libreWaitOk=0;
   var b=$("#mapPlay");if(b)b.textContent="▶";
+  /* pause shows exactly the frame that was showing — timeline, scrubber
+     and opacity all agree, rain neither vanishes nor jumps */
+  if(hasRain()&&libreState==="ok"&&libreShown>=0&&map){
+    if(libreFadeTimer){clearTimeout(libreFadeTimer);libreFadeTimer=null}
+    libreWanted=libreShown;frameIdx=libreShown;
+    libreLayers.forEach(function(l,j){
+      if(map.hasLayer(l))l.setOpacity(j===libreShown?libreTarget():0)});
+    var sc=$("#mapScrub");if(sc)sc.value=frameIdx;
+    paintFrameTime();
+  }
 }
 function layerFailed(){
   if(activeLayer==="sat")return satState==="fail";
