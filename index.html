@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.4 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.5 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min
 .legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82em;margin-top:8px;direction:ltr;flex-wrap:wrap}
 .legend .grad{flex:1;min-width:120px;height:10px;border-radius:99px}
 .legend .ticks{display:flex;justify-content:space-between;flex:1}
-.legendwrap{flex:1;min-width:160px}.legend .ticks span{white-space:nowrap;font-size:.92em}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:brightness(1.45) saturate(1.15)}.leaflet-sat-pane img{mix-blend-mode:screen}
+.legendwrap{flex:1;min-width:160px}.legend .ticks span{white-space:nowrap;font-size:.92em}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:brightness(.54) saturate(.78) contrast(1.08)}.leaflet-sat-pane img{mix-blend-mode:screen}
 .leaflet-container{font-family:inherit;background:#07263d}
 .leaflet-bar a{background:rgba(6,36,56,.94);color:var(--ink);border-color:var(--line);width:40px;height:40px;line-height:40px;font-size:20px}
 .leaflet-bar a:hover{background:rgba(14,64,94,.95)}
@@ -183,7 +183,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 <div class="wrap">
   <div id="alertStrip" role="alert"></div>
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.4</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.5</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -278,17 +278,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.4</p>
+    <p class="num">Dhivehi Weather v2.1.5</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.4 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.5 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.4";
+var VERSION="2.1.5";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -337,7 +337,7 @@ live:"● LIVE",photo:"◉ PHOTO",off:"○ OFFLINE",tapPlay:"Tap to play live",c
 sun:"☀️ Sun, moon & air",sunrise:"Sunrise",sunset:"Sunset",moon:"Moon",aqi:"Air quality (US AQI)",pm25:"PM2.5",
 fish:"🎣 Fishing conditions",fishBest:"Calmest window next 24h",fishNote:"From model wind + waves for this place. Check MMS before going out.",
 dlWin:"⬇ Download for Windows",dlApk:"⬇ Download Android APK",
-foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, Natural Earth country outlines, CARTO/OpenStreetMap dark basemap. No account, no server of ours.",
+foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, Natural Earth country outlines, Esri satellite basemap (no labels). No account, no server of ours.",
 footWarn:"Never trust a forecast over an official warning. Follow MMS and NDMA for safety.",
 wxFail:"Weather could not be loaded. Check your connection and tap Refresh — no numbers are invented.",
 welcome:[["🌦️","Dhivehi Weather","Live weather for the Maldives, Dhivehi first — rain, sea, alerts, cameras and map in one clean page."],
@@ -372,7 +372,7 @@ live:"● ލައިވް",photo:"◉ ފޮޓޯ",off:"○ ނުހިނގޭ",tapPlay:"�
 sun:"☀️ އިރު، ހަނދު އަދި ހަވާ",sunrise:"އިރު އަރާ ވަގުތު",sunset:"އިރު އޮއްސޭ ވަގުތު",moon:"ހަނދު",aqi:"ހަވާގެ ސިއްހަތު (US AQI)",pm25:"PM2.5",
 fish:"🎣 މަސްވެރިކަމުގެ ހާލަތު",fishBest:"24 ގަޑިއިރުގެ އެންމެ މަޑު ވަގުތު",fishNote:"މި ތަނުގެ މޮޑެލް ވައި + ރާޅުން. ނިކުތުމުގެ ކުރިން MMS ބަލާ.",
 dlWin:"⬇ Windows އަށް ޑައުންލޯޑްކުރޭ",dlApk:"⬇ Android APK ޑައުންލޯޑްކުރޭ",
-foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، Natural Earth ސަރަހައްދު، CARTO/OpenStreetMap މެޕް. އެކައުންޓެއް ނެތް.",
+foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، Natural Earth ސަރަހައްދު، Esri ސެޓެލައިޓް މެޕް. އެކައުންޓެއް ނެތް.",
 footWarn:"ފޯރްކާސްޓަށްވުރެ އޮފިޝަލް ވޯނިންގަށް އިތުބާރު ކުރައްވާ. MMS އަދި NDMA ގެ އިރުޝާދަށް ތަބާވެ ވަޑައިގަންނަވާ.",
 wxFail:"މޫސުން ލޯޑުނުވި. ކަނެކްޝަން ބަލައި އަޕްޑޭޓްކުރޭ އަށް ޖަހާ — ނަންބަރެއް ހަދާފައެއް ނުވާނެ.",
 welcome:[["🌦️","ދިވެހި މޫސުން","ދިވެހިރާއްޖޭގެ ލައިވް މޫސުން، ދިވެހި ފުރަތަމަ — ވާރޭ، ކަނޑު، އެލާޓް، ކެމެރާ އަދި މެޕް އެއް ސާފު ޕޭޖެއްގައި."],
@@ -396,7 +396,9 @@ function condIcon(code,isDay){
 function condText(code){return t("cond")[code]||t("cond")[2]}
 function fetchT(url,ms){return new Promise(function(res,rej){
   var done=false,to=setTimeout(function(){if(!done){done=true;rej(new Error("timeout"))}},ms||15000);
-  fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r}).then(function(r){if(!done){done=true;clearTimeout(to);res(r)}})
+  fetch(url).then(function(r){if(!r.ok)return r.text().then(function(tx){
+    var reason="";try{var j=JSON.parse(tx);reason=j.reason||j.message||""}catch(e){}
+    throw new Error("HTTP "+r.status+(reason?" — "+String(reason).slice(0,140):""))});return r}).then(function(r){if(!done){done=true;clearTimeout(to);res(r)}})
   .catch(function(e){if(!done){done=true;clearTimeout(to);rej(e)}});});}
 function jget(url,ms){return fetchT(url,ms).then(function(r){return r.json()})}
 function retry(fn,tries){return fn().catch(function(e){if(tries>1)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return retry(fn,tries-1)});throw e})}
@@ -721,7 +723,7 @@ var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[]; /
 var fieldCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
 var LAYER_DEFS=[{id:"wind",key:"windL"},{id:"sat",key:"sat"},{id:"rain",key:"rainL"},
  {id:"temp",key:"tempL"},{id:"waves",key:"wavesL"}];
-/* ----- country / coastline outlines (v2.1.4): Natural Earth (public domain),
+/* ----- country / coastline outlines (v2.1.5): Natural Earth (public domain),
    embedded so web + APK are identical with no extra request. Region lines:
    ne_50m_admin_0_countries clipped to lon 40-125 / lat -22-46, simplified
    (Douglas-Peucker 0.03 deg). Maldives: ne_10m_admin_0_countries island
@@ -1280,10 +1282,10 @@ function buildOutlines(){
 function applyOutlineStyle(){
   if(!map||outlineLayers.length<4)return;
   var z=map.getZoom();
-  outlineLayers[0].setStyle({weight:z>=7?3.6:3});
-  outlineLayers[1].setStyle({weight:z>=7?1.7:1.3});
-  outlineLayers[2].setStyle({weight:z>=9?4.2:z>=7?4:3.6});
-  outlineLayers[3].setStyle({weight:z>=9?2.1:z>=7?2:1.7});
+  outlineLayers[0].setStyle({weight:z>=7?3.8:3.2});
+  outlineLayers[1].setStyle({weight:z>=7?1.8:1.5});
+  outlineLayers[2].setStyle({weight:z>=9?5:z>=7?4.8:4.6});
+  outlineLayers[3].setStyle({weight:z>=9?2.7:z>=7?2.6:2.4});
 }
 function setOutlines(on){
   outlinesOn=!!on;store("dw2-outlines",outlinesOn?"1":"0");
@@ -1350,7 +1352,7 @@ function paintLegend(){
 }
 function initMap(){
   if(mapReady||typeof L==="undefined"){
-    if(typeof L==="undefined")paintMapStatus(true);
+    if(typeof L==="undefined"){GRIDS[desiredGridKey()].err="Leaflet map library failed to load (CDN unreachable)";paintMapStatus(true)}
     return}
   mapReady=true;
   map=L.map("map",{zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,
@@ -1363,8 +1365,8 @@ function initMap(){
   map.createPane("outlinePane");map.getPane("outlinePane").style.zIndex=420;map.getPane("outlinePane").style.pointerEvents="none";
   map.createPane("labelPane");map.getPane("labelPane").style.zIndex=430;map.getPane("labelPane").style.pointerEvents="none";
   /* ONE label system: no-labels basemap, our own tiered labels only */
-  L.tileLayer("https://basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png",
-    {maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO · Outlines © Natural Earth"}).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:17,maxNativeZoom:18,attribution:"Esri, Maxar, Earthstar Geographics · Outlines © Natural Earth"}).addTo(map);
   buildOutlines(); /* country/coast outlines ABOVE every weather layer */
   fitAsia(false); /* Asia region is the opening view, visible immediately */
   fieldCv=document.createElement("canvas");fieldCv.className="wxcanvas";
@@ -1382,9 +1384,15 @@ function initMap(){
     mapReadout({latlng:map.mouseEventToLatLng(e),type:"click",originalEvent:e});
   });
   var container=map.getContainer();
+  var lastWheel=0;
   container.addEventListener("wheel",function(e){
-    if(!mapActive){setMapActive(true);e.preventDefault();
-      if(e.deltaY<0)map.zoomIn(0.5);else if(e.deltaY>0)map.zoomOut(0.5)}
+    var fine=window.matchMedia&&matchMedia("(pointer:fine)").matches;
+    if(!fine&&!mapActive&&!e.ctrlKey&&!e.metaKey)return; /* touch: page scroll wins */
+    e.preventDefault();
+    if(!mapActive)setMapActive(true);
+    var now=Date.now();if(now-lastWheel<90)return;lastWheel=now;
+    var dz=e.deltaY<0?0.5:-0.5;
+    map.setZoomAround(map.mouseEventToContainerPoint(e),map.getZoom()+dz);
   },{passive:false});
   container.addEventListener("touchstart",function(e){
     if(!mapActive&&e.touches&&e.touches.length>=2)setMapActive(true);
@@ -1463,13 +1471,18 @@ function marineChunkUrl(pts){
      "&current=wave_height,wave_direction&forecast_days=1&timezone=Indian%2FMaldives";
 }
 function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
-function fetchChunk(url,tries){
-  return jget(url,25000).then(function(d){
-    if(!Array.isArray(d)||!d.length||!d[0].current)throw new Error("shape");
-    return d;
-  }).catch(function(e){
-    if(tries>0)return delay(tries===2?1500:4000).then(function(){return fetchChunk(url,tries-1)});
-    throw e;
+function fetchGridOnce(url){
+  /* ONE request per grid. v2.1.4 chunked into 4-5 sequential requests with
+     up to 3 tries each: on a shared/CGNAT IP that multiplies Open-Meteo's
+     weighted per-minute count and earns HTTP 429 throttling, while a single
+     multi-location request (verified live: 208 pts, 200, ~190KB) succeeds.
+     Error shapes ({error:true,reason}) and HTTP codes are surfaced, never
+     swallowed into a generic failure. */
+  return jget(url,30000).then(function(d){
+    if(d&&d.error)throw new Error(d.reason||"API error");
+    var arr=Array.isArray(d)?d:(d&&d.current?[d]:null);
+    if(!arr||!arr.length||!arr[0].current)throw new Error("unexpected response shape");
+    return arr;
   });
 }
 function blankGrid(key,def){
@@ -1551,104 +1564,84 @@ function gridCacheLoad(key){
 }
 function fetchGridData(key,def,onProgress){
   var pts=[];def.lats.forEach(function(la){def.lons.forEach(function(lo){pts.push([la,lo])})});
-  var work=blankGrid(key,def),chunks=[],i;
-  for(i=0;i<pts.length;i+=52)chunks.push({start:i,pts:pts.slice(i,i+52)});
-  var got=0,failed=0;
-  function step(ci){
-    if(ci>=chunks.length)return Promise.resolve({work:work,got:got,failed:failed});
-    var ch=chunks[ci];
-    return fetchChunk(gridChunkUrl(ch.pts),2).then(function(wx){
-      var NLON=def.lons.length;
-      wx.forEach(function(p,k){
-        var gi=ch.start+k,row=Math.floor(gi/NLON),col=gi%NLON;
-        work.windSpd[row][col]=p.current.wind_speed_10m;
-        work.windDir[row][col]=p.current.wind_direction_10m;
-        work.temp[row][col]=p.current.temperature_2m;
-        work.rainNow[row][col]=p.current.precipitation;
-        if(!work.times.length&&p.hourly&&p.hourly.time)work.times=p.hourly.time;
-        for(var f=0;f<13;f++)
-          work.rainFrames[f][row][col]=p.hourly&&p.hourly.precipitation?
-            p.hourly.precipitation[Math.min(f,p.hourly.precipitation.length-1)]:null;
-      });
-      got++;
-      if(onProgress)onProgress(finalizeGrid(cloneGrid(work)),got,chunks.length);
-    }).catch(function(){failed++}).then(function(){return step(ci+1)});
-  }
-  return step(0);
+  var work=blankGrid(key,def),NLON=def.lons.length;
+  return fetchGridOnce(gridChunkUrl(pts)).then(function(wx){
+    wx.forEach(function(p,k){
+      if(!p||!p.current)return;
+      var row=Math.floor(k/NLON),col=k%NLON;
+      work.windSpd[row][col]=p.current.wind_speed_10m;
+      work.windDir[row][col]=p.current.wind_direction_10m;
+      work.temp[row][col]=p.current.temperature_2m;
+      work.rainNow[row][col]=p.current.precipitation;
+      if(!work.times.length&&p.hourly&&p.hourly.time)work.times=p.hourly.time;
+      for(var f=0;f<13;f++)
+        work.rainFrames[f][row][col]=p.hourly&&p.hourly.precipitation?
+          p.hourly.precipitation[Math.min(f,p.hourly.precipitation.length-1)]:null;
+    });
+    if(onProgress)onProgress(finalizeGrid(cloneGrid(work)),1,1);
+    return{work:work,got:1,failed:0};
+  });
 }
 function loadGrid(key,force){
   var slot=GRIDS[key];if(!slot||slot.state==="loading")return;
   if(slot.data&&!force&&slot.state==="ok")return;
   if(!slot.data){
     var cached=gridCacheLoad(key);
-    if(cached){slot.data=cached;chooseGrid();drawField();refreshMapLabels();updateTimeline()}
+    if(cached){slot.data=cached;chooseGrid();drawField();refreshMapLabels();updateTimeline();startParticles()}
   }
   slot.state="loading";paintMapStatus();
   var def=GRID_DEFS[key];
-  fetchGridData(key,def,function(display){
-    display.at=Date.now();display.partial=true;
-    /* keep any waves already loaded for this grid */
-    if(slot.data&&slot.data.waves&&slot.data.lats.length===display.lats.length){
-      display.waves=slot.data.waves;display.waveDir=slot.data.waveDir}
-    slot.data=display;syncGridToHero();chooseGrid();drawField();
-    refreshMapLabels();updateTimeline();paintMapStatus();startParticles();
-  }).then(function(res){
-    if(res.got===0)throw new Error("all chunks failed");
-    var d=finalizeGrid(res.work);
-    d.at=Date.now();d.partial=res.failed>0;d.stale=false;
+  function adopt(d,partial){
+    d.at=Date.now();d.partial=!!partial;d.stale=false;
     if(slot.data&&slot.data.waves&&slot.data.lats.length===d.lats.length){
       d.waves=slot.data.waves;d.waveDir=slot.data.waveDir}
-    slot.data=d;slot.state="ok";
+    slot.data=d;slot.state="ok";slot.err=null;
     gridCacheSave(key,d);
     syncGridToHero();chooseGrid();drawField();refreshMapLabels();
     updateTimeline();paintMapStatus();startParticles();
-    if(key==="asia"&&!lowData&&!GRIDS.local.data)
-      setTimeout(function(){if(mapVisible)loadGrid("local")},6000);
-    if(activeLayer==="waves")loadMarine(key);
-  }).catch(function(){
-    if(slot.data){slot.state="ok";paintMapStatus();return} /* stale cache keeps drawing */
-    /* last resort: one tiny 30-point request */
+    if(activeLayer==="waves"||slot.marineQueued){slot.marineQueued=false;loadMarine(key)}
+  }
+  fetchGridData(key,def,null).then(function(res){
+    adopt(finalizeGrid(res.work),false);
+  }).catch(function(e1){
+    slot.err=e1&&e1.message?e1.message:String(e1);
+    if(slot.data){slot.state="ok";paintMapStatus();return} /* cached grid keeps drawing, reason shown */
+    /* last resort: one tiny 30-point request, same single-request path */
     var tiny={lats:[-8,0,8,16,24,32],lons:[52,64,76,88,100]};
     fetchGridData(key,tiny,null).then(function(res){
-      if(res.got===0)throw new Error("tiny failed");
-      var d=finalizeGrid(res.work);d.at=Date.now();d.partial=true;
-      slot.data=d;slot.state="ok";syncGridToHero();chooseGrid();drawField();
-      refreshMapLabels();updateTimeline();paintMapStatus();startParticles();
-    }).catch(function(){slot.state="fail";paintMapStatus()});
+      adopt(finalizeGrid(res.work),true);
+    }).catch(function(e2){
+      slot.err=(e2&&e2.message?e2.message:String(e2))+" (full grid: "+slot.err+")";
+      slot.state="fail";paintMapStatus()});
   });
 }
+function wavesHaveData(w){return !!(w&&w.some(function(r){return r&&r.some(function(v){return v!=null})}))}
 function loadMarine(key){
   var slot=GRIDS[key];if(!slot||slot.marineState==="loading")return;
-  if(slot.data&&slot.data.waves)return;
-  if(!slot.data){loadGrid(key);return}
+  if(slot.data&&wavesHaveData(slot.data.waves)){
+    if(GRID&&GRIDKEY===key&&!wavesHaveData(GRID.waves)){GRID.waves=slot.data.waves;GRID.waveDir=slot.data.waveDir}
+    drawField();return}
+  if(!slot.data){slot.marineQueued=true;loadGrid(key);return}
   slot.marineState="loading";paintMapStatus();
   var def={lats:slot.data.lats,lons:slot.data.lons},pts=[];
   def.lats.forEach(function(la){def.lons.forEach(function(lo){pts.push([la,lo])})});
-  var NLAT=def.lats.length,NLON=def.lons.length;
+  var NLON=def.lons.length;
   var waves=def.lats.map(function(){return def.lons.map(function(){return null})});
   var waveDir=def.lats.map(function(){return def.lons.map(function(){return null})});
-  var chunks=[],i;
-  for(i=0;i<pts.length;i+=80)chunks.push({start:i,pts:pts.slice(i,i+80)});
-  var got=0;
-  function step(ci){
-    if(ci>=chunks.length)return Promise.resolve();
-    var ch=chunks[ci];
-    return fetchChunk(marineChunkUrl(ch.pts),1).then(function(mar){
-      mar.forEach(function(m,k){
-        var gi=ch.start+k,row=Math.floor(gi/NLON),col=gi%NLON;
-        if(m&&m.current){waves[row][col]=m.current.wave_height;
-          waveDir[row][col]=m.current.wave_direction}
-      });
-      got++;
-    }).catch(function(){}).then(function(){return step(ci+1)});
-  }
-  step(0).then(function(){
-    if(got>0&&waves.some(function(r){return r.some(function(v){return v!=null})})){
-      slot.data.waves=waves;slot.data.waveDir=waveDir;slot.marineState="ok";
-      gridCacheSave(key,slot.data);
-    }else slot.marineState="fail";
+  fetchGridOnce(marineChunkUrl(pts)).then(function(mar){
+    mar.forEach(function(m,k){
+      var row=Math.floor(k/NLON),col=k%NLON;
+      if(m&&m.current){waves[row][col]=m.current.wave_height;
+        waveDir[row][col]=m.current.wave_direction}
+    });
+    if(!wavesHaveData(waves))throw new Error("marine response had no wave values");
+    slot.data.waves=waves;slot.data.waveDir=waveDir;slot.marineState="ok";slot.marineErr=null;
+    if(GRID&&GRIDKEY===key){GRID.waves=waves;GRID.waveDir=waveDir}
+    gridCacheSave(key,slot.data);
     drawField();paintMapStatus();
-  });
+  }).catch(function(e){
+    slot.marineState="fail";slot.marineErr=e&&e.message?e.message:String(e);
+    drawField();paintMapStatus()});
 }
 function syncGridToHero(){
   if(!D.wx||!D.wx.current)return;
@@ -1749,7 +1742,7 @@ function currentField(){
   if(!GRID)return null;
   if(activeLayer==="wind")return{g:GRID.windSpd,sc:SCALES.wind,alpha:0.32};
   if(activeLayer==="temp")return{g:GRID.temp,sc:GRIDKEY==="asia"?SCALES.tempAsia:SCALES.temp,alpha:0.52};
-  if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:0.52};
+  if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:0.62};
   if(activeLayer==="rain")return{g:GRID.rainFrames[Math.min(frameIdx,12)],sc:SCALES.rain,alpha:0.5,rain:true};
   return null;
 }
@@ -1936,7 +1929,9 @@ function paintMapStatus(forceFail){
     (activeLayer!=="sat"&&slot.state==="loading"&&!GRID);
   $("#mapLoading").className=(loading&&activeLayer!=="sat")?"show":"";
   if(forceFail||layerFailed()){
-    el.innerHTML='<span class="maperr"><span class="err">'+esc(t("mapFail"))+'</span>'+
+    var reason=activeLayer==="waves"?(slot.marineErr||slot.err):slot.err;
+    el.innerHTML='<span class="maperr"><span class="err">'+esc(t("mapFail"))+
+      (reason?' <span class="num">('+esc(reason)+")</span>":"")+'</span>'+
       '<button type="button" class="pill" id="mapRetry">'+esc(t("retry"))+'</button>'+
       '<a class="pill" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.windy.com/?'+
       place.lat+","+place.lon+',7">'+esc(t("openWindy"))+"</a></span>";
@@ -1955,41 +1950,66 @@ function paintMapStatus(forceFail){
     else if(GRID.partial)when+=" · "+(lang==="dv"?"ބައެއް ޑޭޓާ":"partial data");
   }
   if(slot.state==="loading"&&GRID)when+=" · "+esc(t("mapLoading"));
+  var diag=activeLayer==="waves"?slot.marineErr:slot.err;
+  if(diag&&GRID)when+=' · ⚠ <span class="num">'+esc(diag)+"</span>";
   var view=activePreset?esc(presetLabel(activePreset))+" · ":"";
   el.innerHTML="● "+view+esc(t(src))+when+" · "+esc(t("tapHint"));
 }
+var tapSeq=0;
 function mapReadout(e){
   if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&
      e.originalEvent.target.closest(".mapctl,#mapGuard,#mapReadout,#mapAttr,.leaflet-control"))return;
   if(!e.latlng)return;
   var lat=e.latlng.lat,lon=e.latlng.lng,g=bestGridFor(lat,lon);
-  if(e.type==="click"&&map&&!g){
-    if(tapMarker)map.removeLayer(tapMarker);
-    tapMarker=L.circleMarker(e.latlng,{radius:7,color:"#ffc93c",weight:3,fillColor:"#fff",fillOpacity:.9}).addTo(map);
-    var el0=$("#mapReadout");
-    el0.innerHTML='<span class="num">'+num(lat,2)+", "+num(lon,2)+"</span> · "+esc(t("mapLoading"));
-    el0.style.display="block";return;
-  }
-  if(!g)return;
   if(e.type==="click"&&map){
     if(tapMarker)map.removeLayer(tapMarker);
     tapMarker=L.circleMarker(e.latlng,{radius:7,color:"#ffc93c",weight:3,fillColor:"#fff",fillOpacity:.9}).addTo(map);
   }
-  var w=windAt(lat,lon,g);
-  var bits=['<span class="num">'+num(lat,2)+", "+num(lon,2)+"</span>"];
-  if(w)bits.push("💨 "+windK(w.spd)+" "+esc(dirName(w.dir)));
-  var tp=interp(g.temp,lat,lon,g);if(tp!=null)bits.push("🌡️ "+tempC(tp));
-  var rn=interp(g.rainFrames[Math.min(frameIdx,12)],lat,lon,g);
-  if(rn!=null)bits.push("🌧️ "+num(rn,1)+" mm/h");
-  if(g.waves){var wv=interp(g.waves,lat,lon,g);if(wv!=null)bits.push("🌊 "+num(wv,1)+" m")}
-  var el=$("#mapReadout");el.innerHTML=bits.join(" · ");el.style.display="block";
+  var el=$("#mapReadout");
+  function show(bits){el.innerHTML=bits.join(" · ");el.style.display="block"}
+  var head='<span class="num">'+num(lat,2)+", "+num(lon,2)+"</span>";
+  if(g){
+    var w=windAt(lat,lon,g),bits=[head];
+    if(w)bits.push("💨 "+windK(w.spd)+" "+esc(dirName(w.dir)));
+    var tp=interp(g.temp,lat,lon,g);if(tp!=null)bits.push("🌡️ "+tempC(tp));
+    var rn=interp(g.rainFrames[Math.min(frameIdx,12)],lat,lon,g);
+    if(rn!=null)bits.push("🌧️ "+num(rn,1)+" mm/h");
+    if(g.waves){var wv=interp(g.waves,lat,lon,g);if(wv!=null)bits.push("🌊 "+num(wv,1)+" m")}
+    if(bits.length>1){show(bits);return}
+  }
+  if(e.type!=="click")return;
+  /* no usable grid here: one small single-point fetch, 9s timeout, then an
+     honest answer either way — never an endless "Loading…" */
+  var seq=++tapSeq;
+  show([head,esc(t("mapLoading"))]);
+  var wxP=jget("https://api.open-meteo.com/v1/forecast?latitude="+lat.toFixed(3)+
+    "&longitude="+lon.toFixed(3)+
+    "&current=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation&timezone=Indian%2FMaldives",9000);
+  var marP=jget("https://marine-api.open-meteo.com/v1/marine?latitude="+lat.toFixed(3)+
+    "&longitude="+lon.toFixed(3)+"&current=wave_height&forecast_days=1&timezone=Indian%2FMaldives",9000)
+    .catch(function(){return null});
+  Promise.all([wxP,marP]).then(function(res){
+    if(seq!==tapSeq)return;
+    var c=res[0]&&res[0].current,bits=[head];
+    if(c){
+      bits.push("💨 "+windK(c.wind_speed_10m)+" "+esc(dirName(c.wind_direction_10m)));
+      bits.push("🌡️ "+tempC(c.temperature_2m));
+      if(c.precipitation!=null)bits.push("🌧️ "+num(c.precipitation,1)+" mm/h");
+    }
+    var mv=res[1]&&res[1].current&&res[1].current.wave_height;
+    if(mv!=null)bits.push("🌊 "+num(mv,1)+" m");
+    show(bits.length>1?bits:[head,esc(t("mapFail"))]);
+  }).catch(function(err){
+    if(seq!==tapSeq)return;
+    show([head,esc(t("mapFail"))+' <span class="num">('+esc(err&&err.message?err.message:String(err))+")</span>"]);
+  });
 }
 /* ----- labels: regional at Asia zoom, islands only as you zoom in.
    User's rule: no island clutter zoomed out; full set at max zoom. ----- */
 /* [name, dv, lat, lon, kind, minZoom, maxZoom] */
 var REGIONAL=[
 ["Maldives","ދިވެހިރާއްޖެ",1.1,73.35,"country",3,6.3],
-["India","އިންޑިޔާ",22.5,79,"country",3,6],["Sri Lanka","ސްރީލަންކާ",7.9,80.75,"country",3,6],
+["India","އިންޑިޔާ",22.5,79,"country",3,6],["Sri Lanka","ސްރީލަންކާ",8.6,80.9,"country",3,6],
 ["Pakistan","ޕާކިސްތާން",29.8,69.5,"country",3,6],["Myanmar","މިއަންމާރު",21.9,95.9,"country",3,6],
 ["Bangladesh","ބަންގްލަދޭޝް",23.8,90.4,"country",4.2,6],["Nepal","ނޭޕާލް",28.3,84.3,"country",4.6,6],
 ["Thailand","ތައިލެންޑް",15.9,101,"country",4,6],["Malaysia","މެލޭޝިއާ",4.3,102.2,"country",4,6],
@@ -2026,7 +2046,7 @@ function refreshMapLabels(){
   }
   /* reserve the pin first so labels never sit under it */
   var pinText=placeName();
-  tryPlace(place.lat,place.lon,pinText,34);
+  tryPlace(place.lat,place.lon,pinText,110);
   REGIONAL.forEach(function(r){
     if(z<r[5]||z>=r[6])return;
     var name=lang==="dv"?r[1]:r[0];
@@ -2349,7 +2369,7 @@ $("#bigBtn").onclick=function(){bigText=!bigText;store("dw2-big",bigText?"1":"0"
 $("#lowBtn").onclick=function(){lowData=!lowData;store("dw2-low",lowData?"1":"0");applyLang()};
 $("#refreshBtn").onclick=function(){this.innerHTML='<span class="spin">↻</span>';var b=this;
   loadAll().then(function(){b.textContent=t("refresh")});
-  if(mapReady){loadGrid("asia",true);if(GRIDS.local.data)loadGrid("local",true);
+  if(mapReady){loadGrid(desiredGridKey(),true);
     satState="idle";loadSatellite();loadRadar()}};
 function setMapActive(on){
   mapActive=on;
