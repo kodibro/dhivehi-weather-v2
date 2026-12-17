@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.3 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.4 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -183,7 +183,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 <div class="wrap">
   <div id="alertStrip" role="alert"></div>
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.3</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.4</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -278,17 +278,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.3</p>
+    <p class="num">Dhivehi Weather v2.1.4</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.3 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.4 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.3";
+var VERSION="2.1.4";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -325,7 +325,7 @@ hourly:"🕐 Next 24 hours & rain · 48 hours",hourlySub:"Same model, same numbe
 days:"📅 7-day forecast",models:"🧭 Do the models agree?",modelsSub:"Tropical showers are small — models place them differently. Here is the honest spread for the next 24 hours, not one pretend number.",
 agree:"Models mostly agree.",disagree:"Models disagree on rain — trust the range, not one number.",rain24:"Rain 24h",tempNow:"Temp now",
 map:"🗺️ Live weather map",mapSub:"Our own animated Asia-region map — flowing wind, real satellite clouds, rain, temperature and waves, so systems approaching the Maldives are visible. Same map on web and in the APK.",mapTap:"👆 Tap to use the map",
-windL:"💨 Wind",sat:"🛰️ Satellite",rainL:"🌧️ Rain",tempL:"🌡️ Temperature",wavesL:"🌊 Waves",
+windL:"💨 Wind",outlinesL:"🗺️ Outlines",sat:"🛰️ Satellite",rainL:"🌧️ Rain",tempL:"🌡️ Temperature",wavesL:"🌊 Waves",
 mapLock:"🔒 Lock map",mapAsia:"🌏 Asia",mapFit:"🇲🇻 Whole Maldives",mapExpand:"⛶ Bigger",mapShrink:"⛶ Smaller",mapLoading:"Loading map data…",
 mapFail:"This map layer could not load. Nothing is faked — tap Retry, or open Windy as a backup.",retry:"↻ Retry",openWindy:"Open in Windy ↗",
 srcWind:"Model wind (Open-Meteo) — animated particles, speed in km/h",srcSat:"Observed — Himawari satellite infrared (NASA GIBS), cloud tops coloured by temperature (scale approximate; far-western edge is beyond the satellite disk)",
@@ -337,7 +337,7 @@ live:"● LIVE",photo:"◉ PHOTO",off:"○ OFFLINE",tapPlay:"Tap to play live",c
 sun:"☀️ Sun, moon & air",sunrise:"Sunrise",sunset:"Sunset",moon:"Moon",aqi:"Air quality (US AQI)",pm25:"PM2.5",
 fish:"🎣 Fishing conditions",fishBest:"Calmest window next 24h",fishNote:"From model wind + waves for this place. Check MMS before going out.",
 dlWin:"⬇ Download for Windows",dlApk:"⬇ Download Android APK",
-foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, CARTO/OpenStreetMap dark basemap. No account, no server of ours.",
+foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, Natural Earth country outlines, CARTO/OpenStreetMap dark basemap. No account, no server of ours.",
 footWarn:"Never trust a forecast over an official warning. Follow MMS and NDMA for safety.",
 wxFail:"Weather could not be loaded. Check your connection and tap Refresh — no numbers are invented.",
 welcome:[["🌦️","Dhivehi Weather","Live weather for the Maldives, Dhivehi first — rain, sea, alerts, cameras and map in one clean page."],
@@ -360,7 +360,7 @@ hourly:"🕐 ކުރިޔަށް އޮތް 24 ގަޑިއިރު އަދި ވާރޭ · 
 days:"📅 ކުރިޔަށް އޮތް 7 ދުވަސް",models:"🧭 މޮޑެލްތައް އެއްބަސްވޭތޯ؟",modelsSub:"ޓްރޮޕިކަލް ވާރޭ ކުދި — މޮޑެލްތަކުން ތަފާތު ތަނެއްގައި ދައްކައި. 24 ގަޑިއިރުގެ ހަގީގީ ތަފާތު މިތާ، އެއް ނަންބަރެއް ނޫން.",
 agree:"މޮޑެލްތައް ގިނަ ގޮތުން އެއްބަސްވޭ.",disagree:"ވާރޭގައި މޮޑެލްތައް ތަފާތު — ރޭންޖަށް އިތުބާރު ކުރޭ، އެއް ނަންބަރަކަށް ނޫން.",rain24:"24 ގަޑިއިރުގެ ވާރޭ",tempNow:"މިހާރުގެ ފިނިހޫނުމިން",
 map:"🗺️ ލައިވް މޫސުން މެޕް",mapSub:"އަހަރެމެންގެ އަމިއްލަ އޭޝިއާ ސަރަހައްދު މެޕް — ވައި، ސެޓެލައިޓް ވިލާ، ވާރޭ، ފިނިހޫނުމިން އަދި ރާޅު. ދިވެހިރާއްޖެއަށް އަންނަ މޫސުން ދެކޭނެ. ވެބާއި APK ގައި އެއްގޮތް.",mapTap:"👆 މެޕް ބޭނުންކުރުމަށް ޖަހާ",
-windL:"💨 ވައި",sat:"🛰️ ސެޓެލައިޓް",rainL:"🌧️ ވާރޭ",tempL:"🌡️ ފިނިހޫނުމިން",wavesL:"🌊 ރާޅު",
+windL:"💨 ވައި",outlinesL:"🗺️ ސަރަހައްދު",sat:"🛰️ ސެޓެލައިޓް",rainL:"🌧️ ވާރޭ",tempL:"🌡️ ފިނިހޫނުމިން",wavesL:"🌊 ރާޅު",
 mapLock:"🔒 މެޕް ބަންދުކުރޭ",mapAsia:"🌏 އޭޝިއާ",mapFit:"🇲🇻 ރާއްޖެ ފުރިހަމަ",mapExpand:"⛶ ބޮޑުކުރޭ",mapShrink:"⛶ ކުޑަކުރޭ",mapLoading:"މެޕް ޑޭޓާ ލޯޑުވަމުން…",
 mapFail:"މި މެޕް ލޭޔަރު ލޯޑުނުވި. އެއްޗެއް ހަދާފައެއް ނުވާނެ — އަލުން ބަލާ އަށް ޖަހާ، ނުވަތަ Windy ހުޅުވާ.",retry:"↻ އަލުން ބަލާ",openWindy:"Windy ހުޅުވާ ↗",
 srcWind:"މޮޑެލް ވައި (Open-Meteo) — އެނިމޭޓެޑް ޕާޓިކަލް، ސްޕީޑް km/h",srcSat:"މަޝާހަދާ — Himawari ސެޓެލައިޓް އިންފްރާރެޑް (NASA GIBS)",
@@ -372,7 +372,7 @@ live:"● ލައިވް",photo:"◉ ފޮޓޯ",off:"○ ނުހިނގޭ",tapPlay:"�
 sun:"☀️ އިރު، ހަނދު އަދި ހަވާ",sunrise:"އިރު އަރާ ވަގުތު",sunset:"އިރު އޮއްސޭ ވަގުތު",moon:"ހަނދު",aqi:"ހަވާގެ ސިއްހަތު (US AQI)",pm25:"PM2.5",
 fish:"🎣 މަސްވެރިކަމުގެ ހާލަތު",fishBest:"24 ގަޑިއިރުގެ އެންމެ މަޑު ވަގުތު",fishNote:"މި ތަނުގެ މޮޑެލް ވައި + ރާޅުން. ނިކުތުމުގެ ކުރިން MMS ބަލާ.",
 dlWin:"⬇ Windows އަށް ޑައުންލޯޑްކުރޭ",dlApk:"⬇ Android APK ޑައުންލޯޑްކުރޭ",
-foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، CARTO/OpenStreetMap މެޕް. އެކައުންޓެއް ނެތް.",
+foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، Natural Earth ސަރަހައްދު، CARTO/OpenStreetMap މެޕް. އެކައުންޓެއް ނެތް.",
 footWarn:"ފޯރްކާސްޓަށްވުރެ އޮފިޝަލް ވޯނިންގަށް އިތުބާރު ކުރައްވާ. MMS އަދި NDMA ގެ އިރުޝާދަށް ތަބާވެ ވަޑައިގަންނަވާ.",
 wxFail:"މޫސުން ލޯޑުނުވި. ކަނެކްޝަން ބަލައި އަޕްޑޭޓްކުރޭ އަށް ޖަހާ — ނަންބަރެއް ހަދާފައެއް ނުވާނެ.",
 welcome:[["🌦️","ދިވެހި މޫސުން","ދިވެހިރާއްޖޭގެ ލައިވް މޫސުން، ދިވެހި ފުރަތަމަ — ވާރޭ، ކަނޑު، އެލާޓް، ކެމެރާ އަދި މެޕް އެއް ސާފު ޕޭޖެއްގައި."],
@@ -717,9 +717,582 @@ var map=null,activeLayer="wind",mapReady=false,mapActive=false,mapExpanded=false
 var GRID=null,GRIDKEY="asia",activePreset="asia",refLayer=null;
 var satLayers=[],satFrames=[],satState="idle",radarLayer=null,radarState="idle";
 var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[],tapMarker=null;
+var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[]; /* default ON */
 var fieldCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
 var LAYER_DEFS=[{id:"wind",key:"windL"},{id:"sat",key:"sat"},{id:"rain",key:"rainL"},
  {id:"temp",key:"tempL"},{id:"waves",key:"wavesL"}];
+/* ----- country / coastline outlines (v2.1.4): Natural Earth (public domain),
+   embedded so web + APK are identical with no extra request. Region lines:
+   ne_50m_admin_0_countries clipped to lon 40-125 / lat -22-46, simplified
+   (Douglas-Peucker 0.03 deg). Maldives: ne_10m_admin_0_countries island
+   rings (175 islands, simplified 0.0007 deg) so the atoll chain reads at
+   Maldives/Hulhumale zoom. Stored as encoded polylines (lat,lon deltas);
+   region precision 2, Maldives precision 4. Drawn in outlinePane (420):
+   above satellite (405) and wind/rain/temp/waves/radar (410), below labels
+   and the place pin. No fill, pointer-events none — pan/zoom/tap untouched. */
+var OUTLINE_REGION=[
+"agByjIb@dBb@p@VPh@Lz@I~@zBf@rBR`Bd@fABr@d@nBb@z@d@Vj@r@HlAIx@d@fAf@j@d@zBX`Ft@t@Ll@b@VJv@KZ\\r@JdAYjAFZ[@uAp@sAIa@H]Ze@?{B`@WCe@NSf@SGJQKA_ANkAWcAF_AiAWAYJu@GKOQHY_@Ae@Xa@Hi@Oo@EeEXmALyCGsA~@q@?_@_@{@cA[mCuB{AkEkAmPrIuCDMzBy@",
+"s~AeiGBDG@UIX@",
+"stAgjGDLOGCKLD",
+"ivAmjGGRKMRE",
+"_nA_oICuAT_Ad@jAFpACVe@v@e@i@Nm@",
+"}_AkiS`@Cd@Ji@LYRK[FM",
+"meCyaT@^X`@Pl@j@JTd@INHd@Ih@r@Mh@f@ZCRHz@dAHd@dA`@z@B~@`@|Au@lByBNF\\CETP]x@k@|@kA^Kr@iAD@h@s@NEAg@n@c@?KRCpAy@f@o@bCs@`@AhCi@P@OFpBC~@]fAC]RRVr@OEP|AIF@QH^FVGVL@Pp@HB`@lAlBDb@b@PB\\z@tBS`@_@Nr@JEZUNNVBYZC?z@Tu@LKr@d@gAzAnAiAb@KNP?RwAlBpAaAPIRF|@dCx@b@`@h@DbA]YINaDEi@IOe@I?WJG^QLDZo@l@UYAy@a@g@i@?Js@SSGeAXQEQRk@YDWEq@z@eA@AOUOLmAs@AEy@MKEa@k@w@CWJKSWc@IaBNqAYiCv@o@Ew@c@aAJw@a@YPm@v@c@T]k@QA}@|Aa@NLTGN_@T{@H}C`Do@Ra@XGXk@j@QB]K]tAcBdDc@a@g@DAm@LaAY]u@e@c@NA\\_@NMp@U_@SI{@~Ap@zAe@jBkAp@qASIRODXN?Nk@NKPsAfAiAcA^gAZ]Q_@I?c@e@b@_@e@Yn@_Ai@UIQAMRQ@MS_@C_@QUm@Ki@sAT_@`@U\\y@I}@TYIs@Xo@v@l@^?RSr@ACMNo@XQNi@ROIqA\\i@",
+"gu@kySCHMQPF",
+"_`Ay|SJPI?KSH@",
+"caC}zSGRMETM",
+"scCo_TXZ?Jc@OHW",
+"yaC__TDVY]RD",
+"u`C}{SMVIGDQP@",
+"agGmzLEQVe@XhATJF`@|@xAJCRu@Gk@d@QFORiBk@EDOCQa@AGKl@g@TCDw@ZEAa@`@{@@aAH]^hAV`@If@JDJGJHIX@Rb@`@Tt@MJ@TOj@NjCULK^KAm@aAMGGTKCg@r@\\Tl@rB[z@NRP?JRn@QFNPIC~@H~@FAAy@HGF`@ZM@PJF?Rh@HLNDTQfC\\x@p@LPy@ZG@eAHQr@Nf@Gr@s@b@JjB~A~@HSn@Jf@EVQXGn@B|@wAA[SOJm@vB?fAgBdEk@|@D\\i@nAk@p@wBlEeAReAv@qAf@e@nAPr@KhADrAc@fAOBUMa@JGWUPK`@o@IQXCdBGL]VIv@k@x@VTEj@JTj@u@TI@L[VKp@z@j@LfBr@`ApAKRSPRKnE}U?qBcOhFiNj@]fCeD[sFNuF_@}Ax@gATm@tA{@U{@dEP@aB`Di@FSKaF`@a@j@Jd@iA?]s@A_@_@a@q@_@MKQKk@c@y@]wAs@_AF_@Y[Om@",
+"{~FqxLKDALLS",
+"ixFa|LAf@QEILQACGLKD]LHPE",
+"uxFs_MFDGNIWH@",
+"bm@adMJJc@NFORCc@?FGV?",
+"i_D{~INKtBEn@`AWPQECNRVjADZGTHBa@^KLvAHNVKRBhC|@`A@NL}@~NoFdEi@GPI?Ub@CNWAcA]oALwFg@eBiBeAm@eA{AsAy@sAu@[@QfADJUCI",
+"w|Cw~IK??HPBEM",
+"svCilIEZWk@FGTV",
+"yvC{gIKFEIHEFF",
+"cvCapIF??XE`@Qg@NS",
+"wwCmsIEZGMLM",
+"oqF}jIF@[H]DIE@GHDn@I",
+"gaG{|IJoEQSSRqAJs@aAMgB{@k@Jq@ZWAMUHk@t@KUDk@WUj@y@Hw@\\WFMBeBPYn@HJa@TQFV`@KTLNCb@gAEsAJiAQs@d@oApAg@dAw@dASvBmEj@q@h@oAE]j@}@fBeE?gAl@wBNKZRvA@KpA_@bARXj@P@zATt@|C|@l@rARN^nD`@Gl@Td@hA@l@N\\WR]l@@fAg@v@@Nq@@URi@KkAFMH?zC_Av@y@xBONc@La@~AD`@GRH^EX_@v@[|B_@FQVEtCJVTHChCHf@t@~A|@f@ZdBAv@uBPkEI]\\UBYfANb@a@Fc@WL]Ai@KBKTo@CIPEpAPFXQw@n@eAL_Ci@j@i@Fc@Gy@\\[BUM_ADe@[JGIFc@G[OEWBWTaAbBwBx@D~BTd@t@^JM|@HZCaAn@q@ViAqB]}BGuAhAqCdBoA^c@FWKuA",
+"obGmbGP}@MUJkB[[Bc@LEf@eADDJMFk@REXa@h@Q\\HPR|@[FFTu@CeAFUdAsAWl@RXp@LFhA^KNSh@@PSxAEJ]rAn@`@eAz@A`@m@XDG^f@`AMNg@@INARP`@A^[tBH\\I`@n@|@BRWHMTPZVjBA`Dt@hC@B",
+"a_G_yF@u@{@aD_@aASS",
+"fy@glWUF?G",
+"lw@glWBJUBQO",
+"jy@gfW]oAVDVXAd@OH",
+"_hAi`STBGJOG@G",
+"}iAe_S@Xa@B^]",
+"kp@afRL@HR]Fo@KNUd@B",
+"_~BwpRLC[c@h@g@PC`AZVCPQHWAUSm@Jo@j@@dAQfAVb@V\\Q\\?nBl@FIJ]CKmAgB[OIc@Y]n@yA\\UY]Oo@e@SKUYEAg@R{@?_@zB_Bn@}@^OrANl@Ab@M|@m@`@gA^@`@o@`@Bl@X`AKnALz@pACLWDKd@L~CKjAPnAd@x@z@b@b@d@LAHl@p@At@YdAGn@s@`@H`@EjAe@c@ZWDe@`@PH[f@[NJDg@f@Ud@IVLv@IdAHZEHKFoCS[fAJJDz@Xj@TDd@SfAXfBElCfApBZpB~@ZCxAD~@YZFJ[SaABWjC]^[OEn@WdDa@h@SITs@JARa@GIJFRX?pAs@@a@~@uAIw@Fg@nA{@l@{@pAl@Hd@YVVz@VLDNYXe@Sw@DAb@i@V@VSv@YP@Nl@J}@p@Y`@m@CU`@[ID^GNq@RSN?Ra@Da@r@g@POVBNZNAJGHe@LeA?g@Q_AGsEkA}@AyAuAeCsAqA\\gAHe@d@y@RM@YMaBFaAh@}@fAyA~@a@Hk@@_@s@AUgCEYm@a@MMHT\\CDoAb@q@FcDpC[EeATATKL_@NB]Qm@cAFg@QaACe@a@SEJeAOmBaA]Bu@M]i@DDs@Qa@Rm@",
+"s{@mpRQP?KPE",
+"}z@mpRXBFP[BEY",
+"wg@{mROHUGZIHF",
+"qp@egRc@JHMX@",
+"qw@meR@JSIPA",
+"mn@gjRVCOJQAHE",
+"n~@_yF?Od@}@TMdAzA",
+"igFofL_AIkB_Bc@Ks@r@g@Fs@OIPAdA[FQx@q@M]y@NsCQYi@I?SKGAQ[LGa@IF@x@G@I_AB_AQHGOo@PKSQ?IIEIZ{@m@sB]Uf@s@JBJUt@hAL@J_@TMEgAH@T|@NBHRSL]~ARvANJRAI`@HD^Hn@MI{@AqBFMIs@DU\\WBMCg@OMUoAHILBJm@T?DIMs@Ze@YYGg@BmBSgA@_@j@Br@g@VTn@SLm@WS?]f@iBJEh@JrA_@`@H\\i@JC^l@_@l@E|@?PPPRrAEVMQQ?GbAd@~ARZZRHz@x@nBAX]Zw@R{C]Az@q@I[L]jAXr@p@f@^h@r@GNJD\\Kj@J`A\\Pd@APTi@lAd@fBXXJd@CTg@f@",
+"{~FqxLMR@MJE",
+"}wF{xLFZQNHk@",
+"klCisVn@TxAJERoA^e@r@kBn@}@Kq@@eDcBmBqAYaAQOE[b@s@XO\\Tx@A~Aj@nDh@f@RdAx@",
+"gxCacVTCEXG@GW",
+"ceF_yFACu@iC@aDWkBQ[LUVIdBpBPhAXV|@Hr@S`@?dAXfBDbAf@Rz@bAhC",
+"e{@yrN@JUHRU",
+"qw@erNNEY\\HW",
+"i|@{rN@u@tA{AnAm@FOt@c@\\EN[v@IhAq@`Bg@lA@x@Pb@Xl@`Aj@tBDj@Kl@[`@gCn@mG\\UGn@?DEEEgAGw@Qi@@}@a@iA@Tm@AUY`@Gh@QRME",
+"rIqbGY@kCjBeV?gAgA{DgC]yCeAcAi@yASqAF}D}HgHkHwHaH_EiJ?u@iFg@gAi@a@G]\\{A`B`@fCK`@HHJG_@M?Lc@PAG`@Pv@tDRrBnA`C`An@p@`Bb@hCvAxBb@lItEpFzE`DdDdC`FrAtBxCjD|HhHzAp@t@f@",
+"keA{pHhJ?`H~D?fEeEnQaB|BoAh@ITu@l@oAb@sDuB\\e@|@e@r@k@dAkBAmBoAoDPuCsAeDJ}@E}@c@mBJiA",
+"iGyhSJ\\K`@QKEUNc@FD",
+"h\\czIR?c@^IOXO",
+"ogBmeG@OIFGEPUZ@SPA`@a@VGOU?JQd@?DG",
+"wuB{cIrAjQrAlDlCtBbAZ^z@?^_Ap@FrAMxCYlADdENn@Ih@STIb@^l@PIJNt@FXKV@~@hAiARkA~@}@P{AjBoB~@m@f@oATgCfAKZa@Zw@nAAN",
+"}fE_yFHiAjDsIvJkOZmIGa@TsDfA]RQAyCpAe@l@c@RCNDPUZaAHJr@m@DYd@c@Xu@`@_@CZ\\CX]PEh@HAX\\IbA_@f@k@`ASpA{@TUG{@F[l@RHs@h@CdFaE|@{NOQjCyAnKbCfEvQ",
+"o~GkoHREEn@d@`AN`AEXTLS`@NKT@LRf@JnAt@KNRFVf@RFZENu@n@y@jB]u@SIQhAZx@?b@HZa@POXC`AeAnA{@Te@n@b@Z`Ap@f@CbAQr@[HeAzA@b@MDa@tBa@|@u@QGLA~@[b@Qx@ZRUXCXb@lB?XIPYGo@hCSROl@@d@K\\DhAE|AUj@Gv@_@tABXKhABLRN",
+"i{G{jHMJQE^E",
+"yxCm_IFz@UTUJSIeBRsBq@a@s@p@w@VEr@N|AWjAb@J^",
+"ksB{sV~@uCEe@_@UAMFIZIr@ZnADl@QV]XCJUzDjARdA\\d@RF^IdAj@rB}@JLR?pA[\\[P{@MO]Pa@y@?[X{@l@[`@@FG?YQMSAGHOKPUXmAFGNHBf@HJjAu@^DLeAp@?j@NCRSNm@M@~@Y~@c@@k@Zc@z@y@r@CTFBl@Gr@_@\\AJNMNSB_@Vu@|@]x@Rv@XHJTEn@O`@WPCTRPmAB{@{@_@Cm@fATDx@GFDAVcAd@K`@sB\\qAFa@Vq@?MKv@aACc@GEUCuAP}@UsACs@LmDo@Qi@Cy@",
+"ws@e|ULPQAq@WiBiBE[OQgEuDYg@i@Q_@HWIkAe@FIfABxA_@PPNl@t@b@ZpA\\@dBbA^z@j@ZvAfC",
+"sgAs|VJUGm@LQPFSu@p@F`@RXj@`@DXp@L~@b@p@uAAm@QkBIODMb@KEIUv@}A",
+"sw@q`W?Zs@V_@|@i@\\Y@[MEo@S]qAFg@[e@CSw@Lq@ZKvDpAp@@bAa@\\PJR",
+"{eAqiWDMQc@DUTM",
+"u_AglWC@TA",
+"y}@glWWj@_@AUHy@K]JONFh@qBZICDG`@g@",
+"kfAglWKHODg@OCVo@f@Yl@q@Va@FFw@EuA",
+"gsAkqVAw@T[IOz@_Af@Hx@Mj@XVB?LNNEVs@f@[BSRk@Fg@TQZYHCVUKF{@",
+"uc@glWALeAnCa@XuBPw@g@YCs@n@_@z@@b@nARWh@a@N\\TB\\e@HIN@PV\\hC`AFFKZUJWC_@YyAO[US]UgBKQ[?MIQSIe@YQNq@d@a@n@EXX@Ic@oAiAg@Nk@GU}@KSOHY",
+"az@abWDFM@_BMcB_AaBk@m@GOMfCAd@Ht@z@jBh@ZV",
+"auB_yVLJCD]KCIHILL",
+"_xBovVPAQ^GCFY",
+"i~BgyV@HQECQRL",
+"{`CwxVNP[KJE",
+"_e@gtVNI?c@JCLVMLFx@IH]_@BW",
+"gp@wzULHOJ_@CCQd@?",
+"q`AolVDXQDQQL_@NP",
+"akAsmV?QIGZULD?z@e@ZSCCE\\c@",
+"chAgmV@Rs@NEKJWZEND",
+"m`Aq}VHTe@?Y_@PGb@P",
+"e|@uiWF@?RVVDn@Cb@g@V_AeACa@Xo@\\BPE",
+"{_@qnVPJILZ^@ZKAg@cAAGNG",
+"eg@azV@Xe@\\ICOm@Rm@FE`@l@",
+"}tAunVL?S`@K?BULK",
+"ssA}xVAQPUPA`@VY`@o@GDG",
+"elAazVn@Nk@PUM_@AI]z@J",
+"}kAq}VBHa@b@Ec@LMTB",
+"ioAoaW\\QgArAIA?Or@o@",
+"ylAsdWN?g@^KDGEJQ^M",
+"ykAgdWVe@f@Yj@A_@f@GVIAk@t@x@|@}AUc@DZ_A\\_@",
+"etAehWJBCNJLYZYOe@?SSh@g@d@BHH",
+"yvAszVF@]h@M?b@k@",
+"y|AuyVFCNNXIRD?J[@_@ROCAYFK",
+"iaA_hWSANIBJ",
+"im@k_WH?FZUCBW",
+"yfAyiW?Xc@VC]ZUJ@",
+"cx@akWJDITSBAQRM",
+"gvBytVJ?EHYARG",
+"agAclVJCPHIRG?KY",
+"oeAodWXK?NSDEI",
+"imAm{VDHQCJE",
+"mgAikWH@GJ[HXW",
+"ir@o|UBLW@BMNA",
+"wx@cdWTADRQVQ_@FI",
+"{}Ey~MlBw@VHPj@^d@CXPrA`@`AGr@Sr@YpDVbAt@`@HCP_@^LJID{@F?JDRj@LBPCV]XDZXHAf@{@b@AFG@}@\\BVID{@Po@PSZNd@dBXb@THn@Ov@L^UZx@xAvAj@EXV^tAjA\\fB`Av@nBnAh@`@b@j@Np@tEKTa@JQl@b@r@jAn@dAfA~@LJGTm@H_ALQz@BZH^Cf@_@?}@FOp@?pCoAVNN?PM^~@GZ[D@JVlARNBh@Sp@@pCIHFH|@@DvALTTHSNBPMPLFB\\UBFPKJm@d@uBZS|AiA?q@`@Wh@@RRPCm@JUAn@RlBAt@J|BXV]dBMPJVIj@F^HJP@IdDXbAQVJTDb@KbASI{AGQQmAQ[y@@UYMMYOeAAiAe@EGKg@@MKSXDp@E^q@IcBLo@C?f@a@h@[zAo@t@}Av@UBaB~AxAgIQyETiB]y@CmC}@aFSO[Li@My@Be@KUIUg@o@m@IQPiAA_@Uy@a@^a@wAW[Hw@I_@\\c@BQUi@g@g@aBFq@a@cAQQsAc@cAOCq@\\w@r@UCGSPcA@_ASoA_AI_@XcA_ASa@i@_@ULWI[Dw@Zi@n@oAuA@]u@mAY{AGcBCaCJu@i@oBPy@Cs@Jg@`@M?q@Zi@j@Qh@?VJL_@\\OBSO{@VATi@",
+"k}B_nJ@NY?cAo@^MRTf@V",
+"agByjI{Bx@ELsItCgEwQoKcCkCxAaAAiC}@SCWJIOMwA_@JC`@UI[FkAESWBOPDVQo@aAdBq@~@u@`@i@b@aBNeBRg@Cs@Ve@lAs@|AoANULw@x@BnCtAlA|AjCtAAr@c@G@NBL`An@nB\\bCSJXJbB\\dA^`@rATb@`@\\rDp@j@t@Cv@j@Nx@Mf@BbBp@zATfB",
+"i_D{~IBHKTgAEAP]OE]WMDIj@@|@H\\L",
+"w|Cw~IDLQC?IJ?",
+"alFglW?@AA",
+"cmFglWE|@Sc@UA[W",
+"wvFglWWj@THDPa@NWh@e@GgAcB?UA?",
+"cvFukWDJI?IOLB",
+"emDuePDGP?bAXv@F~@c@jATHHK\\Fj@Cj@JVMf@YLV~@Y`AOfAHj@m@ZPfAERQJc@vAs@Ne@fBTr@QjAR^]nB]H?l@o@zAFZ}@jB_@Z}@rBCLLFAJs@hAm@OQSkAQmAy@i@{@@SVS?M{@o@Ik@Di@De@t@c@Vu@r@gAL}@tAsASgAJ_@|@YdAqBEgAj@LHEFoBhA}@CM]CEKPOPe@EUYEAKr@iBB_BMo@Bq@",
+"pbA_yFeA{Af@]TVJURNZCr@ZVMh@FbAS`BFFKTEb@DNRN@?YlAAPDbCIH?FWb@N\\AWO?GHIp@CL?ZZZ@HLZEh@PdBxAP@XR",
+"o~G}uUTRPEJFv@fBLfB?vBd@Zl@bAj@`BYnDc@z@?dBl@v@zAj@r@g@b@o@VQR?H^^j@^jBpBxB`ArEAhF^vGlBxHZj@GVCfAk@?X|Cs@~B]tDKd@w@|@G^[nHTdBk@bMLbDi@PeAvASBqB|@Qf@o@CBz@QbA{@dBCn@m@z@GZSpCDhAMfD[hBB`@aAj@g@Iu@s@",
+"~~BigJBt@MJCIm@Ic@_@AOj@YV@\\X",
+"gg@wpRm@KAOXQRw@AWh@W@c@v@Ed@RXYEOWMW{@XW?UIOqAm@Fa@DM|@e@xAqBnB_Ab@Ev@CzBTp@QtB@^Sd@u@jDqAn@MPFDLILi@X`@A?z@VZ?Lk@V}@|Bc@b@i@nA_AhAUr@i@j@WIo@HoCrBIOeAd@w@?mAZmBVmA@{Aj@",
+"aYy}Ua@|AEtBJRI`@Lj@K^^b@p@T`B?rAVFZGJZXr@FJSH?t@lAPDb@MPDFRl@L`@VIVL`Bd@v@MTWbBWBCH@zAVx@z@TD^RT@`AIjAd@tBcCxCQPa@@MPc@O`@QR[Jq@Co@`@aABi@Xi@?WQ^MDc@W_@C_@OOC_@L[GNUCQq@?e@c@q@_F[{@iBqAcB}AcAQAIJUt@]?Sh@]@OYYk@KaAPc@w@h@?z@OBi@kAP]PEm@_@c@SEKT_@He@c@HCBWO[u@c@q@OmAeA}Ay@FIVCj@JIW}@k@HWn@Gh@gAf@ILNf@CJBJVK_AUc@d@WLd@NGUw@@SN_@ZO^iA?k@JO`@@RVZzAKx@DV^L`AiAFGNHXjBQ|@`@X",
+"aPkjS?LGBSIZG",
+"a`@yqR@Ra@ACIJQVH",
+"mg@aoRTMRb@_@P@SKS",
+"yk@c{UHJ[BOQAUXAHX",
+"uQgxRAHMGNA",
+"cNewTCN{@@EEJIx@A",
+"eYw_VBl@OAAILa@",
+"tlAstH~BoA`Em@hCMrAg@n@Gn@Nl@TRT_@^cAXA\\LNnBIb@Wl@Ah@TVGT`@|@\\bCEvAVlFvAjJpB`Cr@",
+"nhCqmGM?w@]y@Kc@{@}@UaBaA{A_@aBIeAh@cA@yAd@aBDk@Le@GiCwAqAAMIIuAk@}@PWIs@c@SM{A^]BQCGQRS@g@]y@{ABIh@GCMYG]Hi@e@a@MKUTGb@L@IiAy@De@Y\\a@FqAm@]V]KKSVk@c@]Ui@_@c@uAWiAXE[gAw@FS|@m@",
+"nrAcmHF?AXYBKW^E",
+"rhBcwHd@V_@Gm@_@f@N",
+"{jCi}RrAgAJQj@O?OYONEHSpARjAq@d@kBq@{Az@_BRHT^Lq@^O@]b@Ot@d@X\\M`A@l@f@Eb@`@bBeD\\uA\\JPCj@k@FY`@Yn@S|CaDz@I^UFOMU`@O|@}AP@\\j@b@Ul@w@XQv@`@t@G\\TEV`@b@ANRPBVu@~@X\\EVTJDd@x@[XH?`@_@^Oh@Hb@QR]LWo@WOcAIaAJm@Ya@Ca@n@_@Aa@fA}@l@c@Lm@@sAO_@No@|@{B~A?^Sz@@f@XDJTd@RNn@X\\]To@xAX\\Hb@ZNlAfBBJSf@oBm@]?]Pc@WgAWeAPk@AKn@TbA[h@WBiA[s@j@Xh@aAMi@]Ky@KRMCs@_@k@kASKHKTBh@MEy@N_@KSSNgBC_@Zs@Nq@k@TSIc@JU",
+"ozFozLIcANk@AULKUu@c@a@ASHYKIKFKEHg@Wa@_@iAI\\A`Aa@z@@`@[DEv@UBm@f@FJ`@@BPENj@DShBGNe@PFj@Yx@cAyAGa@UKYiAWd@DPQJaAw@Uq@GoAJ{AV}ANUJsAPi@c@LqA[g@mA@g@IKr@yBZmBDu@Yg@BeCI_BJq@H_GPiAAo@z@{@LaBj@y@XGJpARLV~Aj@lBd@jAP@f@l@PjBEdCn@p@`Ab@R^OJXlAAd@_AVb@xAEt@HFREB\\`@t@RrAn@\\j@MPPDR?p@RfAClBFf@XX[d@Lr@EHU?Kl@MCIHTnANLBf@CL]VETHr@GL@pBHz@o@L_@IIEHa@S@OKSwA\\_BRMISOCU}@IA",
+"ixFa|LQDMIE\\MJBFP@HMPD@g@",
+"uxFs_MIAHVFOGE",
+"}wF{xLIj@POG[",
+"cxDwlH@Re@Rc@Sf@a@^L",
+"kqDwmH@xCSPgA\\UrDwAkA{Ao@Oc@?sARm@pA_@I`@l@p@DaAjAYvAs@",
+"nLe_G@DKCMU@GTZ",
+"oW_yFeAyC|@iACsCzCjBlAjA~UCjCkBXAp@r@D^ETTHGJp@At@r@Bn@Xb@XFf@Al@LPV",
+"iwGsxHBNURSCGQXLR[",
+"axGmyH@DKBKQTF",
+"yzGghIKXIUTC",
+"agGmzLNl@XZG^r@~@\\vAb@x@Jj@JP^L`@p@^^r@@?\\e@hAk@Ka@`@J`FGRaDh@A`BeEQTz@uAz@Ul@y@fA^|AOtFZrFgCdDk@\\iFhNpBbO|U?JtAGV_@b@eBnAiApCFtA\\|BhApB_ADaA_@aABKTBj@MP?v@y@v@A~@}@?u@n@wAl@O\\KdAEHSDWIGUAyAX_AEgAQl@e@p@UHg@o@o@a@GiEN_BAy@a@fAMLoAu@EC",
+"o~GubOpAd@LARw@XA^RQp@J`AM\\WRj@fD?j@VpBXd@NYAs@Rk@HRTBxA?jBy@XIVD\\WJFEXPl@L@J_@F?Lx@LHRFlASHHk@x@M`B{@z@@n@QhAI~FKp@H~ACdCXf@Et@[lBs@xBHJAf@f@lApAZb@MQh@KrAOTW|AKfBPbBd@n@f@XPK",
+"gxCygW^J@PQJCYYQL@",
+"wvCieWGh@EMKCH_@NF",
+"}fFwgGCSo@}@Ha@I]ZuB@_@Qa@@SHOf@ALOg@aA@WhA]R[l@ETe@bAWFg@^k@?mAHSRl@JFXB^Yd@CRh@l@n@l@FAZ^Jf@Sp@ZhAcAA[V@BUHGd@YZLXEDu@zAsC?a@HOt@[fA_AlA\\nA?@aAfB?b@_Ap@SNW?f@Oh@J^W|@JxANTxBbAp@n@F`@YfIyJpOkDrIIhA",
+"msE_yFcAiCS{@cAg@gBEeAYa@?s@R}@IYWQiAeBqB",
+"ggDe~Ij@n@ER\\tAATI@a@{A[?F]Q{@HMDP",
+"khF}oI@w@[eB}@g@u@_BIg@BiCUIKWDuCPW^GZ}B^w@DYI_@FSEa@`@_Bb@MNOx@yB~@w@?{CLI|AGVJTSfAEf@PFPb@Il@Lh@XXj@f@_@@p@j@\\p@GXFVOHcADAhAfApDu@hAFjAEVgDPSjAIND`EzD`B_BTC|Aw@n@u@Z{A`@i@?g@n@BbBMl@JHa@Eq@X[FLf@AFJd@D@hANdALXXLATZx@lAPPPlBLRb@c@tCYLENXTQzCO^JpAYp@GvBSr@FZMLMnAsBl@uAJe@X[b@MhAJn@Rb@Jx@h@l@CXl@lAHr@e@lAEjBWf@QJg@|Ac@x@{@h@g@xAGvAu@|@Q?y@d@k@D[d@e@AQf@u@DcB~Aw@RAPb@tA{@fBGDEIB[EKKDGj@JGHVLDh@EJHR~@OVq@Rc@~@gB?A`AoA?mA]gA~@u@ZIN?`@{ArCEt@YD[Me@XIFCTWA@ZiAbAq@[g@R_@K@[m@Gm@o@Si@e@B_@XYCKGSm@IR?lA_@j@Gf@cAVM^u@JSZcAT]C]j@k@BIG_@p@AVQAgAk@K\\yADQRi@AOR_@JGiAq@MSYVm@nA_An@cAZiCEkAq@{@E[o@eAm@uAEm@v@_APb@LFLEL[NCNn@PHn@}@BUb@a@Ew@rAKdA]\\y@TwCr@i@Ze@t@uBX_CAuA}@{H?]Nn@Dy@OIwAT",
+"eHg`Rx@k@DQb@[bAHLJGZm@NWd@o@To@j@@_@WWLW",
+"bJwjR?Pa@n@qAl@m@OIe@DK`Bg@d@[T?FT",
+"xt@_xUh@XLOBdAOhAG@IA?i@{@Bo@cAZ_At@N",
+"~q@qpUHSf@]h@hAf@TDNCHYIYN[j@Il@i@ZIELwAWi@P{@",
+"lIyuSf@U~@It@_@TyAPTn@R`@Kq@dCc@P]Ec@XYBSn@Hh@Qh@WKUc@]?QQGYf@UMIYDEe@PWNC",
+"l[{`Wt@CSNDJlAPHAEMJSHIJ@P\\ALr@^GNDNa@Jw@c@uBOc@SIW^U",
+"|_@q}VVPI`@FB?JKDc@IMMk@LOG]aA|@Kh@\\XG",
+"aV_dTFZINU[G\\YPK?c@q@l@[\\?\\L",
+"vQicTZFPTANQFGNLFHh@QEg@NeAUGa@Lm@R]XM`@N",
+"tIalW@E",
+"bKglWI`@Pd@Dj@]Pg@QCo@L}@",
+"zq@siWJCG]Bq@",
+"ds@glWPnBINQMIFMGG]",
+"u_@azQGeAJeA?gA`AgAj@Qp@q@j@@RM^eA`@Wb@iAnAsBdE}CLa@`@g@e@LSAIUDUp@q@p@ULML{@b@o@b@[t@O\\]JOV_B`@WLJf@zAKeAm@wAD[d@e@n@Wn@fA`@BTSTL`@QZe@^_BA_@zC_@RI`@w@ZBf@b@`@?m@_A@uATc@zB{ATCd@^f@JVARO`ARhDKdCLZLCXq@t@f@t@m@vAVBp@K@NeBhB}@n@yBtD_AjAmBpAuAlBgAh@k@p@cAl@_AD}BhA}Ab@gBxAgAd@_@bA[`@cFfAiAf@cAdBOx@ORaBTYf@wBrAY`@UfAq@h@uB`Ci@\\qAj@YG]BEIGWHcAx@mAJgA",
+"xt@k~VV|@@jA^vAOLA`@TNCZF\\[`BBl@Gf@Nh@_@Rw@KBQc@mACs@N[Hs@h@uAWiB`@eAEUa@YYy@OME^SQJYb@E\\f@NGHL",
+"py@amVZi@ZM?]LWn@k@NILDRRNr@Qz@m@h@g@`A?n@S~@]NOMK_@?yBO[LM",
+"~r@_bVDSO]@WXSOGEc@FKj@ITQJHCr@DLPOCRHz@e@H`@d@P`AAXPj@Bz@L\\Qt@eA@YK_@_AJg@?i@v@o@B_@OY?UKCUXCVW`@[LICK_@Dg@f@W",
+"gEqkW`@d@fAt@Ph@L|AC~A_@d@?NHfFK~@JdBQtANl@b@^|Ab@fAI|@c@`@w@`A]FgAMWk@Yy@{@R_@?m@a@}@?yBSJQcANi@XIj@H?\\QNGRD\\xAlAh@r@XlAh@h@Mr@HDL@f@m@Pe@dB}@^i@ZC\\QNNbALr@aAf@UC_@`@I^DI\\L?@p@VfANJ`@CFDBVQ`Ac@RaBYa@|@oArAWCm@[sA?OJCTBl@v@lAR@z@[fAIjANhBKhBZvA]IVFfATl@O^e@b@UB}Cm@aBE{@Zk@@ITNhA[Vo@Jm@Ii@No@}@cAOi@]gB@cBg@m@g@b@YyCVY]g@Ji@SWYWCa@a@UGAIXSDSEOoAu@Oi@LYBe@`@e@Cw@LqB`@oAQm@PkDa@cAa@[GW_@MOe@m@g@?A",
+"gFglW^T",
+"pd@a~STSRg@N}AAe@b@e@r@OJONyBKi@P_A?kAHm@[]y@WSYB[p@i@GgAVg@Fq@NSFyAx@UN[p@?Tk@JaBQqB^cAh@EpAHd@QNWPBKf@SRGbAw@hCVpBQnBAxB_@rDs@pBe@vCEjBF`@PVCl@QrA]p@Mt@SbDYFe@Se@rBCfCUAMSPCDQUSg@ODIGOcAOi@i@d@uCQc@UGT_A",
+"uKelTXPPEDM`@AtCkDe@uBHkAAaASUE_@{@UWy@A{ABIVCVcBLUe@w@MaBHWa@Wm@MGSQEc@LQEu@mAI?KRs@G[YFKG[sAWaB?q@U_@c@J_@Mk@Ha@KSDuB`@}APRlA}@H\\QVRJ@lADU^c@JEXJHEXs@TEBLFYJJN]tAw@RDd@p@`Ay@jAoBbAcAPPNfAK`Am@x@ZMLB^h@`Bl@nBJl@Qj@A^~@r@n@DPGT[Jx@AZf@XDb@n@?[ZEXDPTLk@PGh@FFh@H@CM~@HNRIJR?RQj@f@p@RpB|FKJqAB_ANRNGTOFWGVRO^TVLp@GNk@BHt@_A|@r@JXh@N^O~@l@rACF}A?a@XPJIr@ZvAMRQMTf@YXN|@aE^[ZaAOs@Js@d@[bA@VMLOAQS]h@SFkAMGMaA~@mBBk@GWa@@Vs@Mi@e@i@UUq@",
+"zv@wkWTCCK",
+"px@glW?FTG",
+"`{@glWJF~AhBDp@^~@Ej@QD[UUXgAWu@aANOAg@SQWEq@_B",
+"_LuzRZK\\HLVARa@RWAUm@HM",
+"eEe_SDHWRc@H[E`@c@n@@",
+"cHq_SXAWl@Id@UJRyAHC",
+"uC}bSFB]fBEFg@KGGZc@Xu@TE",
+"mDycSBN]f@Id@UEPu@f@a@",
+"kBodSAZ]I?IPKLB",
+"cCqeSWTQI\\UJH",
+"kFciSFMEIb@LCTKDUQ",
+"sFulS`@Mj@NCNULQAFd@Q?OUGm@",
+"b@{mSGKZa@FRUh@FXKVi@QFS^[",
+"`A}kSZWXNCRNHg@RMG@KMU",
+"dAkgSDXC\\YQHa@FGDB",
+"jFulTRp@GDq@IAYJYLCLH",
+"lk@ofU?b@Td@?bAOhAMDa@[E{EVUJd@JH",
+"fa@y~R?N_@b@EQNa@DGNF",
+"zRurR\\GSVWBWXg@?AIj@g@b@B",
+"bPgqRNL?Vy@B\\i@J?",
+"rM_oROl@SLYEDWv@]",
+"hBkfRHJIP{@Wm@TBSn@Wt@N",
+"wM{yQAVm@~@Kh@a@PQQDQhAgB^G",
+"~`@wyVBJg@`@e@SPYv@?",
+"hFaaWj@E[SAQRWTFJZMRZDFLKHMKe@Dx@r@_@N]CSOA{@",
+"pAsxVFIHDDj@WQ?U",
+"jf@ipV^Fw@HoAGd@M`AB",
+"pj@cpUC^QCCa@JUFED`@",
+"dW{uUb@h@GDe@CWJgASQ]zBE",
+"dcAm_WAV[CKi@m@}@b@I^h@Rr@",
+"`s@ygWf@ZBNUH@PYOFS_@YDKR@",
+"tr@oeWDZVN?L\\NGJJNKb@i@q@GP@i@Sc@N[",
+"ds@waWHB?t@K?Se@DWNB",
+"qEkeSJACLKFKKNG",
+"_D}gSEPKAPO",
+"eDojSDJYLRY",
+"KimSGPYR`@e@",
+"wRiwSL@GLM@CMJC",
+"{P_tSEHa@BN]VN",
+"eQqgTJHGHUSP?",
+"bI}gTFTQFA_@J@",
+"bQu~S?JKA@OHD",
+"xQa{S?NOLEKDUNB",
+"pk@ajUDJKHCOHE",
+"hc@o_UDVG@MSNE",
+"nh@ypSBJILQ[V@",
+"_Li_R[j@Bc@VG",
+"ic@_sQ@NQJ@[L?",
+"rIocWCV]AEGXQLB",
+"tXgaWVR?JOPWBIIBe@TE",
+"fKaeWFCALUBNM",
+"jJu`WNLUEDG",
+"ru@siV?L]@_@MPU\\VLC",
+"nr@egVGHKOJEFJ",
+"xu@qqUDDORIORI",
+"aYi~UCm@ZGHb@WTIC",
+"oSk~UD@OPS@BYXB",
+"hd@ifWH@OLKAPM",
+"|_@ucWR@?FSF?Q",
+"nk@yqV?XS@F]J@",
+"hs@w}UCLa@?Ec@j@T",
+"rTsvUb@DSJWMCEJ@",
+"j_AkbWFPO?WYHGFPLA",
+"daAwxVEb@Wa@@YNBJR",
+"lt@s_WHDAJKAOUD[L`@",
+"ctCaiLQi@AcA}@AGIHIAqCRq@Ci@SOWmAAKZEF[_@_AQLO?WOqCnAq@?GN?|@g@^_@B[I{@CMPI~@Ul@KF_AMeAgAkAo@c@s@Pm@`@KJUq@uEk@Oa@c@oAi@w@oBgBaAkA]_@uAYWk@DyAwA[y@_@Tw@Mo@NUIYc@e@eBOMKAQRQn@Ez@WH]CA|@GFc@@g@z@I@[YYEW\\QBMCSk@KEG?Ez@KH_@MQ^IBu@a@WcAXqDRs@Fs@a@aAQsABY_@e@Qk@WImAuCHQE]l@D~B_APcAj@{@L?Zj@NBdBM`AcAVFRSxACBPPJD\\U\\YLFx@FBz@Ur@o@j@HVU\\L\\ADIGc@OG@Sx@m@V]FOCk@d@y@AMDGd@?^aB`@}@NCB^pAxA|@\\l@Bf@\\^@j@eA@KMGBM|@sB^[|@kBG[n@{A?m@\\I\\oBS_@PkAUs@d@gBr@Ob@wATUQaAJYZGFIIk@NgAXaAW_AXMLg@KWBk@Gk@J]IIy@Ui@Hg@Xw@GcAYQ?KHIG[wANk@ZIdARPATYZ\\TSTCZy@Ec@Ls@JCB]IgASQG[VmACmBO[JQ@]IaAKMe@Ne@Q_@P@p@W\\g@GDeAOWA}@K[U[MHQKc@aA{@k@SeBYi@SICQ_@c@a@aAJULGZ{BUYK?o@gBf@e@?Y`@n@^CY{@x@[\\b@f@VFUQi@Pc@Dg@ES\\o@v@Cn@jATN\\C~@g@A\\g@j@LjBFX`@\\x@xA^`Ap@N|@OXTh@Lb@^JVZPRDNYPEv@XxAx@vA^YxAFd@Q^jAOlBFRJ?\\V?d@N`BMHTb@N@H[d@\\\\mCNo@XmADgANGRDj@d@Ah@d@n@?LXITa@L?LX?EH_B\\cAKa@[?_@Wg@@]_@MI]}AYDi@QEm@rA@`IYxBQDoBCu@\\BNb@F?b@Sb@{@`@DRXI?ZG\\[JYp@NBFQL?v@x@f@Ld@w@^[Hu@VITYNXAfA|@\\E^v@XZY@[PUV_At@B`AXl@a@d@BJi@\\NpAMfAY`AB?NTMb@E?ZQH^T]Jw@IURx@L`@AHX]^ZFCXIJyA[Yh@SHTCZg@x@h@b@t@\\rBr@n@XBpA[v@j@T@Zp@^VGXJKPPh@~BANIKW?CJXp@`@LQe@HMVh@jAzA`@NdCtBj@xAzAxAdBfD^N^Oj@Rl@bBGfADTjA^NRVHA\\SHEXTt@NPlAd@p@HtBYt@LnCg@k@\\RRp@w@dCTn@PzAv@pATXGZREUZInD@A|@Lj@PJXA|A~@VBVSHs@PYOtA^nBj@l@jAJXLz@jBMj@a@l@sBfBmBl@_BNRSx@G?OkATa@\\U?sBv@sBf@cAf@gA~@cBp@gBb@uBRkA`@wAVsBtAo@LQN?Ya@^QK?RIHcAf@qAZgFb@_B`@kBTkAYYF`@ZSDk@ABc@Of@QDMGKLq@JgDk@yANKVe@LSU@V_@g@Y{@Jt@Az@c@IQUAb@c@EMs@Ij@@pANYRFt@l@Pa@LIX@hAl@rAfE?z@Sl@cAzAaAv@_BnB{@j@SAIM\\m@Wu@@UMMBQSe@Ca@oAs@EMQB\\\\Aj@d@zAQrAg@rA[b@kAj@w@gAp@lBs@J",
+"ui@yiQNJq@VCH_@CK[t@UZF",
+"_m@yhQRPKFQQHG",
+"qr@ceQFEAHIJOGRG",
+"gp@_gQ?LOJICAIZK",
+"kq@sgQFJ]BIE@G\\A",
+"cx@}bQELMGRE",
+"}`AcaQDDERg@B]_@f@K\\L",
+"cfAibQAPWGXI",
+"cgAobQ?HaAZOOo@MGUYLc@?o@Ck@QgAEYKK[\\CJJVIv@b@PO|@CPJ@Lh@Cn@XVI`AN",
+"gjAkdQZGSRGK",
+"koAobQJD_@CRA",
+"_eA{eMKAJ@",
+"ur@ugM?HIKH@",
+"}_GonGMFCd@UJc@`AQL?ZZZKjBLTQ|@e@e@UK]?iCt@OLQx@SLYj@QjAs@zA",
+"qnG_yFSOCMJiACY^uAFw@Tk@D}AEiAJ]Ae@Nm@RSn@iCXFHQ?Yc@mBBYTY[SPy@Zc@DiAx@L`@}@Hs@Rk@XXBRNB\\Yj@gAXFLR@RWr@@p@Md@O@UvA`@z@B`@HE?xBR|C",
+"bpAkyG?JOHUCQHIIRYl@F",
+"jdCw{IBn@Qf@i@X_@OE[Fi@l@c@f@F",
+"iyA_yFA[l@kAV{@xBkB~@qAz@c@Tc@z@q@zCtBv@DtAGF_@[wBNgAnAr@nAc@t@m@HUt@Wl@c@F[`AgAhEwQ?gEjHvH|HfHG|DRpAh@xANTn@^b@fD^ZBrC}@hAdAxC",
+"a_B_yFFGb@GZWNeAd@q@VkA~B_BlAuBjA]AWf@i@^MHa@QENOTGPp@n@`@Yj@FR{@p@Ub@{@b@_ApAyBjBWz@m@jA@Z",
+"ocBoyFPEIT",
+"icB_yFIIBE",
+"caB{yFJGKML_@H@EnA",
+"aaB_yF@MEL",
+"ebB_yFDSZG",
+"{fAimGbB`AOfAZvBG^uAFw@EeDcCZq@o@a@Qq@bAm@b@KRDr@`APp@b@^AVLKQ{APi@",
+"njA_uGZIZDe@v@?_@OEAM",
+"|kAupGJMEf@QDJ_@",
+"jiAunGK`@QL_AEKGFQf@@p@UFB",
+"cxCsaVJDAJI@ICHO",
+"ycEsxVDNQr@Qb@a@XHq@VW\\w@",
+"gzDk{VIv@YHL}@FGLB",
+"oxDqzVKXECAKRI",
+"yyD_|VFDOFCMJ?",
+"c~C{kVHLCHi@CAKJKXB",
+"ybC}pTDECSTBEj@MECO",
+"qnDytVDVO?KOTG",
+"omCwdUF?[^?KRS",
+"_fC}_USNMMBOJJP@",
+"gfC__UBTQWL@",
+"meCyaT]h@HpASNOh@YPOn@BLs@@SR_@?w@m@Yn@Hr@UXH|@]x@a@TU^h@rAl@JPTB^R^ALSP@LHPh@To@~@d@X_@XAJj@^P^[\\_@fAhAbAKTHb@SN?Hn@d@r@O^[fBBLONLMd@Dx@i@LUCIJa@@CHRn@d@n@AxAOJSAS^u@BOhCGJk@MYSaAIYWUPWnBe@C[NSEy@\\i@_@Hr@IN@x@Fd@`@`AAX_A]]FUZ[?[IS_@_@Dk@U@SIQw@YCe@g@[Me@i@RWYeBImDPQf@VRAHuBf@k@h@?V[TAVx@j@]n@DREf@Qb@Ph@GTg@W]c@y@ZXz@_@Ba@o@?Xg@d@n@fBJ?TX[zBMFKT`@`A^b@BPRHXh@RdBl@X|@|AZAXp@C^Tt@EdA_@A_@hATp@Sz@AhA_@?Kp@@f@l@rAvBhBZJUXQ@eAS[HOb@Z~ANDCp@Ln@C~As@hB@JXDDTQd@QNDJ\\BBLiA|@GnBIDk@MDfAeApB}@XK^RfAuArAM|@s@fAWt@u@b@KnAHj@p@^H\\g@Va@|@_@`Be@?EF@Le@x@Bj@Ub@cAv@ELRLDh@a@D]MWTk@Is@n@{@TGCGy@XMT]E]QKCQyABSRWGaAbAeBLOC[k@M?k@z@QbAGHwBt@m@E?tBMfAc@zAGLW@NhAa@TM^WKi@?u@XQ`@?p@a@LOz@F^Qf@B\\W^]eAJ_@_@m@KB]h@a@IsA^i@KUP]|A?\\VRMl@o@RWUs@f@k@CGe@QQk@Lo@]SsAa@u@C]SDIGDu@c@yA~@W@e@YmANKS_@aAc@o@q@DeCQkBg@m@QAe@kAk@mBW_BSMGoA]DOIoAPYOMy@G?K^MAQm@DYKG]VWEYHkBx@yA?UCISSj@@r@OXYe@WqB?k@k@gDVSL]KaAPq@_@SY@Sv@M@qAe@",
+"o~GqwPt@r@f@H`Ak@Ca@ZiBLgDEiARqCF[l@{@Bo@z@eBPcAC{@n@BPg@pB}@RCdAwAh@QMcDj@cMUeBZoHF_@v@}@Je@\\uDr@_CY}Cj@?BgAFW[k@mByH_@wGDgBGuC}@_EqByB_@kB_@k@I_@S?WPc@n@s@f@{Ak@m@w@?eBb@{@XoDk@aBm@cAe@[?wBMgBw@gBKGQDUS",
+"}{FglW@??TfAbBRDNPN^BdAKTPLDl@LVPlAl@dB~@dAHV?b@HHNCJ`AN^e@He@qBUHa@e@@jB_@@Sq@UHQIUw@qAmA[MGC]Z]v@YDVRInB|@nAfAx@`ApD\\f@d@X\\Fl@n@?dAT`A_@r@Rr@vAl@t@UTUXo@PiBGs@P[bA]JR|@FX_@Jc@C}AQYS@u@uAKH]aBR{@Xa@Ba@Vq@@_AOSVw@@aANRZCTZLMH?Vb@CRUN?l@dAnDCn@d@QCVHLn@DFFNp@KJW?D\\NPRQFSVl@VL\\r@x@x@d@NRX^HRE?]`@m@XkAb@}@|Bm@zBiAb@Eb@Hl@aBJK^?JIRk@\\_@f@G?T_@pAAjA_@b@Ot@`@~AD]U}@Fk@^MRu@l@y@`@}@r@a@ZIXzAl@rA`@RFNGhA\\r@K{@`@[Eu@[s@?SLa@p@q@ToAlApBEc@Wg@BIVEdAH@LYXBd@TNVi@JCDFARNWNDX\\dAYERRn@YHBLx@d@Dh@VO|@n@`@Cp@l@JR|An@FLCPo@JVTIV^IL[j@Sv@rAM~@`@e@Iy@NE`ATf@OBDQ`@@n@P@XWB|@NLXILHPt@POXJHfAKh@LNN?@`@LGB[XGn@j@?R`@T?^HFHE\\PWF?FXh@M`@f@HRl@LMR^`@BJHEj@PPP|@Ih@DNRJ?VSb@f@dAARUFCJZTPAKh@HLC\\HRSd@q@h@_@DUEDRFLV@DT~@k@n@GVFAJ\\j@BV[JPNh@JDHKP^j@S`@OACLb@EJPUfAXL?P^b@Lv@Cz@NBFl@b@f@CTUH`@FXb@RFNEBe@HCVN\\g@^JLTDj@Gb@KJIA@QI@KTULQCi@\\i@Ci@SG[SA?ROLFLa@V?H\\CTlAALSIIDG`A[\\YD?Tt@CBJOVXLHv@",
+"}{BatTTOj@GRd@t@b@jBd@n@nAJCHp@ZVFb@]`Ba@`AiAJmAE{AyBARUOCq@O[AuAKQ@a@JIO?Ng@WAGI\\o@",
+"wiCgdUGABKBL",
+"ukCsgUISB]ZMRLOn@BPMFOW",
+"yiC}hUORDWHB",
+"yiCogUE^Qg@VF",
+"qeAacS?JSIRA",
+"_bAwdSFFSJJS",
+"}zA__T^Db@Xn@DhCw@pAX~@Kv@?`@\\KJBVj@v@D`@LJDx@r@@MlATN@NdAAp@{@VDXESj@DPYPFdARRKr@h@?`@f@@x@TXY`@I~@MLNDLb@GLIJMAQ[YGa@LQVl@b@@f@{@Jq@GYVW@KHFDgAb@a@Da@Io@r@eAFu@Xq@@Im@M@uBaBa@gBJuAM_DJe@ZKW]\\MPSIc@Ni@^_@?a@YIy@ZEe@UKDWY]n@w@@_@SQ@Oa@c@DW]U",
+"_~BwpRSl@P`@Er@h@EL\\Ct@`A\\NlBKdARDd@`@`ABf@PbAGPl@C\\^OJM@UdAUZDbDqCp@GnAc@BEU]LI`@LXl@fCD@T^r@j@A`@IxA_A|@gA`Ai@`BGXLLAx@Sd@e@fAIpA]dCrAxAtAl@An@L^Z]Ja@CaAJ}@k@[?UKeA?Y[KNJTCHaBKCRSOQJk@GcBNqB`Aq@H`AHKFw@Fa@Ec@R}@PICHQUNBLWJkER[XwAIUSHdAiA`@i@@{@dARKRJ`@K~@Z\\\\Jd@S\\a@D?Jf@IXORv@PDNp@d@Nr@x@GPm@KU@t@`@@n@gAHh@PLZyBG`@Dp@l@NZANcBIWOcBWa@Qs@E}B^iBr@AO]b@oADZR\\ERFYj@cAj@EQX]DQQ[UGQ^a@ROXYS?XY`@E^DPZGH@AJi@XUSANe@IEDr@^KPYSMF]Zr@AsAbAqBf@]]`@u@GEeCJ]WV_@@Uc@OIUaBLe@OW??]IGs@GcACkANP_@Ge@XyAwA_@yAy@w@YQDOXSE[QKWc@_@i@MYU}@Nq@O_@aAy@yAa@]GYMkBf@k@@]_Af@]BUOo@kAw@By@k@AKHQTO?Wj@i@tBg@@IWSPg@lDQdBHVXh@SLd@f@ZBd@v@XHPARj@T^ER^v@HT[\\G~@\\@Ya@aAGe@Ay@HOIs@h@^x@]RDZOd@BVoBTQXV`AHj@X\\BRqCt@CR_@\\CHQG[Dq@e@o@So@BI^CTL^~@~@j@LBJSJx@LNpAX",
+"mcAydR`@OFB_@T@NQQDG",
+"a}@sdRHJQCO]VT",
+"wfA{dR@DSAi@Sd@BTJ",
+"miAwfR@Hc@?V[HP",
+"khA}fRf@BERk@HA[JE",
+"wmAafRDKR@VN@LcA?NS",
+"}jAkdRORKE@IXC",
+"ubBomQRL[Bk@i@d@DLP",
+"qdB{`RKR]@IMNKb@B",
+"wsBqhQe@f@?q@d@H",
+"i{BigQZCYPM@JO",
+"gyBuhQXo@RH?ZQDOPKM",
+"ocA{fRCJUIXA",
+"ahA_dRH?KJ_@@`@M",
+"mlA}cRTLMJGY",
+"{pAoeR`@@a@JSCRI",
+"{aBooQ?LUSTD",
+"o{BidQPAGFk@L`@S",
+"s]snUt@Yp@KDFGb@e@J_AB?U",
+"s]}mUb@v@`AQj@JXXANi@\\?Rk@RU^MgAgAsB?IVB",
+"olDu{Pf@FV]Aq@^Qd@Pd@OJLH`AA\\KPNZBlBWlAFZRPHfAC\\KBMr@Db@ITQb@UBURW[_@MwBiBq@cBLiA^?@iAR{@Uq@^iA^@",
+"aiCqkPc@?gAXqAL]OKh@e@Cm@`@aAYu@CW~@QTAZ[Xw@YD_@}@]@gAOYUXWHIt@_@Ze@v@g@Mw@y@M?KPMMZg@ZKF]?[YHESz@a@Rc@?c@c@GCOt@]nBBPEXyBAaI\\_AVWHHEh@|AXH\\^LA\\Vf@?^`@Zr@LnB_@DIY??M`@MHUMYo@?i@e@e@@Ek@FSfAOlAEn@YrG[HJc@n@NV^BpAYkAr@eBHmBd@WGHJqAt@a@Hn@r@Ft@uAx@oBJ`@FGx@PWBYNMZANX\\OBPXBlAc@RDh@l@j@X@LMPYC[WZr@SDe@D_@SNTpALh@n@eBPhACd@\\?V]Zk@F",
+"siCuxPLTqAGn@SRD",
+"{jCg{P?PSJ[In@S",
+"aiCkvPBr@s@_@i@DOPk@JCSHM`@M^Y~@FLH",
+"mgCe}PNDKBWERC",
+"meCu}PCPc@?AMh@C",
+"onCouPFCEJKJEGNK",
+"w`Di{HLF_@Rs@?AWFDNIn@?",
+"yvFcwGIHMs@LQXIEOTi@Mm@@Q`@@Zi@JDz@_@Y|Bo@bAoA~@",
+"goFmpHDv@c@`@CTo@|@QIOo@OBMZMDMGQc@w@~@Dl@\\x@~@`BDZp@z@AJ_@?WPEc@c@h@OUO?K^DVmAzBG}@i@Me@lAUV[Lc@i@[`@QdAMW[d@_@w@TwANALe@Aq@Vs@ASMSYGk@fA]XOCCSYYBULEAc@x@mAn@c@N}AAMq@g@[aAo@c@HQrAmAbAc@l@m@j@_A?i@Ne@PYXKGxAXhARL~A^r@GJPr@RDHO@IRx@^nAC",
+"{|Fu{GGB@HF?AM",
+"m_GkxG?HI@?KH?",
+"nhCagUKEKKISNCP@",
+"nhCgkUc@UaAuC{AmBkAkCAuANu@Ou@s@gBWmBs@eAFaBOc@WcCo@qBw@cAgDaBQc@w@cAMAMVsAPo@Aa@SeA{AgAg@@IrAa@bCsAaBEAMRa@g@GK@@NkAx@M[g@BGG@Od@YWc@Xs@@}AKRGt@a@CC_@o@MK?@F\\Ti@Vu@K@W[YQ?Xw@FE",
+"t~AglW?P]LO_@",
+"f_BwiWBNOFMGXO",
+"|`CqpUNJCLc@UVC",
+"p`AysSLDIVICEUJC",
+"bkAg|Q@EKFHA",
+"dkAw|QE?D?",
+"tlAmcW?B?C",
+"cwFyvGe@h@]t@Dv@WbAGG}@ZQS]Ii@Pc@d@S}C?yBIDEe@Ze@LVPeAZa@Zd@LBj@e@d@mAJA\\NF|@lA{BEWJ_@N?NTb@i@Db@VQ^?DjA{@^KE[h@UEMHLx@Uh@BRWDMPLr@",
+"m_GkxGI??JHA?I",
+"{|Fu{G@LG?AIFC",
+"mhFw~KC}@Fo@PYDWKg@Fc@`@YTo@Ke@YYe@gBh@mAQUe@@]QKaAJk@E]OKs@F_@i@q@g@Ys@\\kAZMp@H@{@zC\\v@S\\[@Yy@oBI{@[SS[e@_BFcAP?LPBCQgBQQ?QD}@^m@K^XfAZa@d@bBKt@B`CFbBRhAz@~AA\\~@lANF^i@`Aa@ZEVHTMh@^R`@bA~@^Y~@HRnAA~@QbAFRTBv@s@p@]NBb@bAPrAbAPp@`@`BGf@f@Th@CP]b@H^Iv@VZ`@vA`@_@Tx@@^QhAHPn@l@Tf@THd@Jx@Ch@LZMXXv@vEBlC\\x@UhBPxEyAfIaE{DOEkAHQRWfDkADiAGaDt@O?iAgAYpAyABk@]Aq@g@^Yk@i@Ym@Mc@HGQg@QUBAOf@w@AgA\\m@VSO]Am@e@iAm@Ua@F_@oDSOm@sA}C}@Uu@A{Ak@QSY^cAJqA",
+"mzEq`NmBv@b@gCCeAlAtC"];
+var OUTLINE_MV=[
+"biL}}sk@fC{DCbCc@l@_BH",
+"nbLqwtk@hEvC\\dBoBOu@{@aAqD",
+"byKuesk@hEu@_@|@iDG",
+"~eK_nuk@vI|FkEHyD_AmAaBzBeB",
+"znJgruk@rJj@gC|B_Df@_Du@aCeDx@UzC^",
+"fpD}gyk@tD}C~Ai@fCJqB`CcBv@gE@",
+"omCusrk@fBkC~@c@zBZ{@nAgFbA",
+"_uCsztk@l@iDnB~AAb@{Cd@",
+"ugD_oqk@rEgA_@tAm@LeC[",
+"gqD_exk@fB~DwB]Qs@`@mB",
+"w}Dympk@b@W\\_An@h@s@~A]B_@u@",
+"kqF{xzk@nC~AoBt@_@M?gC",
+"a{F}}ok@xDy@w@bAo@JqAU",
+"euHasok@rDDqAfAk@?u@mA",
+"o|Hokzk@rDs@a@rAe@JkBk@",
+"cpKmjxk@~BVCd@aAV[M]gA",
+"}{Meaxk@`CXGb@cAVu@uA",
+"ypOeuwk@zBRPb@eAX_@Kg@eA",
+"cqcAsnmk@fBiAb@nAc@|@gBcA",
+"aucAawlk@bBeBRn@?fBWF_By@",
+"}jdAgkok@jEnIqCqA_AsADiD",
+"wteAusok@dBiAb@nAc@|@eBcA",
+"kxgA{wjk@bD_BjAv@{@`By@?yBy@",
+"y~kAibzk@fDbEaAa@eBaD",
+"aemAm~jk@n@Ix@}@^h@a@dB[FkAoA",
+"wcoAquzk@lECgBrBm@Bw@sB",
+"eirAqepk@dAeBf@C?`AmBf@",
+"uruAgo~k@n@d@PdAaAkB",
+"c~uAgo~k@jAx@o@A[w@",
+"okvAmcxk@tDKa@bAsCw@",
+"{oyAcuxk@bCERl@o@b@gBkA",
+"cg{Aqjzk@dCCLj@k@b@gBkA",
+"ur~Aakpk@jHbEeEKoAs@UcC",
+"st~Amdok@IkBVf@MbA",
+"ab`Bqoyk@ZvE}Aq@Ek@fAyB",
+"iiaBqaok@dAhAi@S[u@",
+"yjaByjok@r@JPv@eAcA",
+"c`cB_tqk@z@XFj@cAeA",
+"igcBuvqk@bCm@DjAq@l@wAkA",
+"{xcBaqrk@x@DJ`AeAgA",
+"uheBq`nk@n@PTr@eAeA",
+"{leBkjsk@h@?XbAcAcA",
+"ineBkpzk@d@r@SbAQwB",
+"udfB_k|k@lCtERhBk@vCcBoFQgF",
+"snfBo~rk@bAfA]?e@gA",
+"ktfB{}yk@RvB]y@H}@",
+"_dgBoa}k@`@n@OlAQ}B",
+"ojgBel}k@RfCa@eALaA",
+"opgBuzok@t@LNv@eAeA",
+"kvgBmpxk@xBiAJb@_@~@eBY",
+"czgBabwk@Z_@?gBr@VX`Ey@\\UuAYY",
+"i_iBgswk@RzBi@y@TaA",
+"cniB{g{k@\\p@IfASyB",
+"muiB{zwk@hAA^n@iBm@",
+"gxiBmtok@lBv@Jh@oAVWWQaB",
+"ahjB}aqk@jBx@Lf@qAVWUOcB",
+"wgkB_yyk@d@|@Sz@QyB",
+"yqnBo{pk@zB`A@p@cBRW[AkB",
+"s_{Bkxok@rAyAh@NQzA]LmA_@",
+"q_}B{tnk@rA{Ah@PQxA]PmAa@",
+"xuJ}trk@fCuCrEcCxF_BhFm@?tC{UdIuJhAgCsGrC?JzBxFX",
+"m~a@c|wk@p@wExBhBGl@cD~@",
+"}gb@crxk@dDy@n@RPxCqAGuCkB",
+"wtb@{ryk@H{EtBhCAr@}B\\",
+"u~b@y{zk@jHxJUTyBsAeAcBuAwE",
+"yoc@ig{k@fEpAcAPcCcB",
+"w}c@iuuk@hA~CkBEM_@n@yB",
+"wvd@uq{k@bLtAbE|@vD~AkSqDsCaA",
+"gre@yo{k@xEDw@h@aDo@",
+"s{e@g~vk@bAkB\\MbA`Bg@z@}Bc@",
+"sqf@cl{k@vAVEt@qAmA",
+"suf@{ixk@vA?a@Nu@O",
+"qtg@is{k@hEtAeAPk@OwAwA",
+"ueh@wz{k@DeJhHxMyCWuC{A",
+"_ii@isqk@`@l@B|@e@kB",
+"sui@}xrk@nB^Sv@s@Jg@cB",
+"y}i@e`sk@|CkB?tBa@T{B_@",
+"ylk@wwok@p@h@K~@e@iB",
+"uml@yiok@bFQeAxAq@@kBiA",
+"ozl@_owk@jAFh@\\uBe@",
+"grn@muwk@xFkCfGaBlGOdGvAqZlDcDG",
+"c}o@w|vk@jFGw@bAq@DaCaA",
+"yzp@}rsk@x@`@?v@y@yA",
+"kks@qynk@p@}BnAd@IbAwBR",
+"{rs@khnk@rEU}@|Bm@FgBoB",
+"qpt@}eqk@cAeEhCrAJr@qA|@",
+"mgu@}twk@r@NjAOVh@}Ax@c@OUsA",
+"alu@qqxk@lElDyBYw@q@[aB",
+"}nw@{n{k@h@o@p@d@{AH",
+"}uw@gywk@lBo@Ph@m@bA[?u@}@",
+"ytx@i}pk@tB_Ch@xAUZiCH",
+"uux@sx{k@jDj@o@L{By@",
+"_zx@ef|k@nEfDyBSy@w@[{A",
+"w~x@yfnk@dDn@t@r@u@BeDgB",
+"kf{@oznk@d@W\\_Az@\\JzA[HoBk@",
+"wt{@cw|k@jAFr@rA_C{A",
+"{v{@ejpk@fBmAl@fA]|@wBw@",
+"mr}@krqk@f@YZcA~@b@FvAYHqBg@",
+"cp~@ykqk@fBoAj@hAYz@yBu@",
+"iu_Ayomk@f@WZ_A|@^F|AiCe@",
+"ws`Awzzk@h@o@t@G_Bv@",
+"}kbAgk_l@|AoBc@|Ay@P",
+"gkcAetzk@|Au@Wp@eAB",
+"s|gAgzok@hAcAZ?b@jAa@z@gBcA",
+"qthAcvok@dBgAb@pAc@x@eBcA",
+"a}iAkuok@fBeAb@nAc@x@gBcA",
+"ccjAiiyk@`BbBg@N}@SB_B",
+"kqkAemyk@b@Hn@~AsAiB",
+"m`lAuowk@t@fAU?_@gA",
+"_moAc`yk@f@VLn@u@gA",
+"{zqAkm{k@zBeChDP~Ht@bQ|EnFfFvDxHg@~MyKxa@kBQhA}p@_BiD}W_GoFaG",
+"mirAwuok@jAmGRtA_BvD",
+"}xsAml|k@h@bAGbAa@gC",
+"}etAev|k@bCEPl@q@b@cBkA",
+"sjtAwf}k@bCPMdAkAd@i@}B",
+"}xtAoy}k@bCERh@o@d@gBiA",
+"}tuAc}ok@bIPSrDiDhAeCoG",
+"yfyA_r{k@bCEPl@o@b@eBkA",
+"qyhBoa}k@tCaB`Dk@fDNfDbA_P|AgBc@",
+"ouiBo{pk@jCzAaBf@[SMoB",
+"yhjBoonk@nBx@Jd@sA\\g@}B",
+"cvlB}cqk@lBz@Lh@qATWSQgB",
+"c{mBeaqk@lBv@Lh@sAVg@yB",
+"aaoBomxk@lMpFKTiC{@wHkE",
+"uuoBwopk@dBR|@z@cDoA",
+"{dpB}fxk@`Dk@v@jA_AlAyCmB",
+"oppBkipk@vD\\oApAi@?}@oB",
+"oaqBeqyk@hEhIwCoB{@qAHgC",
+"epqBgapk@vGy@_AjA_ANwCa@",
+"smrBcdyk@jCHTj@gA|@yAsB",
+"uqsBimok@rF\\_CvA{@Kw@iB",
+"mrsBskxk@xFmBsAjDu@j@oBiB",
+"iysBicok@`@d@`AP_@|@sA@KWZ_B",
+"cyuButuk@lA`@EdAgAgB",
+"ojvBquuk@dAhBq@i@S_A",
+"qwvByauk@v@\\LjAeAiB",
+"agwB}`vk@vBz@Dj@{@EaAaB",
+"upwB}`uk@dAdBo@c@UaA",
+"k{wBgavk@tEt@qAt@k@KwA_B",
+"_pxBkmqk@fAfBk@[[kA",
+"yzxBaouk@`Dk@t@hA_AlAwCkB",
+"ixyBghsk@x@l@J~@eAmB",
+"g}yBo~tk@nBh@v@tAgD_C",
+"{ezBalrk@z@d@H`AeAgB",
+"uqzBcstk@v@Yp@gAlAPYtBg@PuBw@",
+"ytzByesk@fAfBi@_@]gA",
+"g`{Bamtk@xAfBOd@u@OS}B",
+"sk{Bydqk@j@Yf@}@h@LQ`B_@JkAc@",
+"gf|Byvjk@dBbBe@T_AU?cB",
+"cx|Bg{nk@tA}Ah@PSzA]PmAa@",
+"yx|Bovqk@bBr@r@|@wCqB",
+"kb_Ci`pk@|ApASj@}ASM]`@kA",
+"if_Cohok@rA}Aj@RSzA_@JkA]",
+"}p_Cwjqk@zBGPj@qAr@]I]mA",
+"ui`C_tqk@|ApAQl@_BSM_@`@kA",
+"ofaCmcrk@jCxCuBI]c@FkB",
+"u`bCgzrk@hEnBZxAyCOw@s@SeC",
+"y_cC{nqk@zBEPj@oAt@_@Q]iA",
+"obcCaeok@~ArASf@}ASM_@^gA",
+"qpcCu{sk@K}AZYjBSlRpGpG~CpEdGcIuA{OiImJkC",
+"aldCqitk@n@wHhBzC`@pBm@z@mCQ",
+"}rdCkupk@~AtAQh@_BOKc@\\kA",
+"ctdCgrsk@|ApASl@}ASK_@^kA",
+"azdCaipk@zBCNj@mAr@_@O]kA",
+"sydCkurk@zArAMj@_BUM_@^iA",
+"}~dC}apk@zApAQl@{AQQe@b@gA",
+"mueCkzrk@|BGNl@mAr@a@K]mA",
+"ccfCw}tk@vGPlGtAxB`BaDx@uDQ_E{@aCuAE_B",
+"k{fCwiok@fAEh@`@qB[",
+"adgCattk@pKjAB\\KXaEL}BMaAk@GwA",
+"kpgCmtnk@`A?l@ZoB[",
+"ighCikpk@pGc@cBrAiA@cBq@",
+"iyhCwxok@pB\\}@Ls@k@",
+"}oiCqaok@|DRsBlBg@Ca@}B",
+"_yiCkonk@dAMh@f@oBY"];
+function decodeOutline(s,prec){
+  var f=Math.pow(10,prec),i=0,lat=0,lon=0,pts=[];
+  while(i<s.length){
+    var vals=[0,0];
+    for(var k=0;k<2;k++){
+      var shift=0,result=0,b;
+      do{b=s.charCodeAt(i++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);
+      vals[k]=(result&1)?~(result>>1):(result>>1);
+    }
+    lat+=vals[0];lon+=vals[1];pts.push([lat/f,lon/f]);
+  }
+  return pts;
+}
+function buildOutlines(){
+  if(outlineGroup||!map||typeof L==="undefined")return;
+  var renderer=L.canvas({pane:"outlinePane",padding:0.5});
+  var region=OUTLINE_REGION.map(function(s){return decodeOutline(s,2)});
+  var mv=OUTLINE_MV.map(function(s){return decodeOutline(s,4)});
+  function line(pts,color,weight){
+    return L.polyline(pts,{pane:"outlinePane",renderer:renderer,interactive:false,
+      color:color,weight:weight,opacity:1,lineJoin:"round",lineCap:"round",fill:false});
+  }
+  /* dark halo first, pale line on top: readable over grey satellite cloud,
+     dark ocean and colour fields alike. Maldives slightly stronger/warmer. */
+  outlineLayers=[
+    line(region,"rgba(2,20,34,.55)",3),
+    line(region,"rgba(255,255,255,.85)",1.3),
+    line(mv,"rgba(2,20,34,.6)",3.6),
+    line(mv,"rgba(255,233,168,.95)",1.7)];
+  outlineGroup=L.layerGroup(outlineLayers);
+  if(outlinesOn)outlineGroup.addTo(map);
+  applyOutlineStyle();
+}
+function applyOutlineStyle(){
+  if(!map||outlineLayers.length<4)return;
+  var z=map.getZoom();
+  outlineLayers[0].setStyle({weight:z>=7?3.6:3});
+  outlineLayers[1].setStyle({weight:z>=7?1.7:1.3});
+  outlineLayers[2].setStyle({weight:z>=9?4.2:z>=7?4:3.6});
+  outlineLayers[3].setStyle({weight:z>=9?2.1:z>=7?2:1.7});
+}
+function setOutlines(on){
+  outlinesOn=!!on;store("dw2-outlines",outlinesOn?"1":"0");
+  buildLayerRow();
+  if(map&&outlineGroup){
+    if(outlinesOn)outlineGroup.addTo(map);else map.removeLayer(outlineGroup);
+  }
+}
+
 /* two cached resolutions: coarse Asia grid covers the whole region frame,
    fine Maldives grid takes over when zoomed in — no empty corners either way */
 function gridRange(a,b,step){var o=[];for(var v=a;v<=b+step/2;v+=step)o.push(Math.round(v*10)/10);return o}
@@ -729,8 +1302,11 @@ var GRIDS={asia:{state:"idle",data:null},local:{state:"idle",data:null}};
 function buildLayerRow(){
   var row=$("#layerRow");
   row.innerHTML=LAYER_DEFS.map(function(l){
-    return '<button type="button" class="pill'+(activeLayer===l.id?" on":"")+'" data-layer="'+l.id+'" aria-pressed="'+(activeLayer===l.id)+'">'+esc(t(l.key))+"</button>"}).join("");
+    return '<button type="button" class="pill'+(activeLayer===l.id?" on":"")+'" data-layer="'+l.id+'" aria-pressed="'+(activeLayer===l.id)+'">'+esc(t(l.key))+"</button>"}).join("")+
+    '<span class="spacer"></span><button type="button" class="pill'+(outlinesOn?" on":"")+
+    '" data-outlines="1" aria-pressed="'+outlinesOn+'">'+esc(t("outlinesL"))+"</button>";
   if(!row._bound){row._bound=true;row.addEventListener("click",function(e){
+    if(e.target.closest("[data-outlines]")){setOutlines(!outlinesOn);return}
     var b=e.target.closest("[data-layer]");if(b)setLayer(b.dataset.layer)});}
   paintLegend();
 }
@@ -784,16 +1360,18 @@ function initMap(){
   L.control.zoom({position:"bottomright"}).addTo(map);
   map.createPane("satPane");map.getPane("satPane").style.zIndex=405;map.getPane("satPane").style.pointerEvents="none";
   map.createPane("wxPane");map.getPane("wxPane").style.zIndex=410;map.getPane("wxPane").style.pointerEvents="none";
+  map.createPane("outlinePane");map.getPane("outlinePane").style.zIndex=420;map.getPane("outlinePane").style.pointerEvents="none";
   map.createPane("labelPane");map.getPane("labelPane").style.zIndex=430;map.getPane("labelPane").style.pointerEvents="none";
   /* ONE label system: no-labels basemap, our own tiered labels only */
   L.tileLayer("https://basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png",
-    {maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO"}).addTo(map);
+    {maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO · Outlines © Natural Earth"}).addTo(map);
+  buildOutlines(); /* country/coast outlines ABOVE every weather layer */
   fitAsia(false); /* Asia region is the opening view, visible immediately */
   fieldCv=document.createElement("canvas");fieldCv.className="wxcanvas";
   partCv=document.createElement("canvas");partCv.className="wxcanvas";
   map.getPane("wxPane").appendChild(fieldCv);map.getPane("wxPane").appendChild(partCv);
   map.on("move zoom resize",function(){sizeCanvases();drawField();clearParticles()});
-  map.on("zoomend moveend",function(){refreshMapLabels();chooseGrid()});
+  map.on("zoomend moveend",function(){refreshMapLabels();chooseGrid();applyOutlineStyle()});
   map.on("dragstart",function(){if(activePreset){activePreset=null;buildPresetRow()}});
   map.on("mousemove",mapReadout);
   /* tap-for-values via the container itself — Leaflet click can be swallowed
