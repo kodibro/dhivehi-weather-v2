@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.12 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.13 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -214,7 +214,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 </div>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.12</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.13</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -313,17 +313,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.12</p>
+    <p class="num">Dhivehi Weather v2.1.13</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.12 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.13 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.12";
+var VERSION="2.1.13";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -1423,11 +1423,11 @@ function setPreset(id,anim){
 }
 /* Calm map palette: very dark navy ocean, flat slate-blue land, thin white
    wind streaks, and colour ONLY where the weather is. Rain severity ramp
-   (Ahmed, v2.1.12): the lightest rain is only a pale hint of blue at low
-   alpha, deepening through indigo and purple to magenta, then truly dark
-   red for the most severe rain.
+   (Ahmed, v2.1.13): the lightest fringe is only a pale hint of blue,
+   deepening through indigo and purple to magenta, then truly dark red
+   for the most severe rain — at full strength, never washed out.
    Transparent where dry. Wind carries NO colour field at all. */
-var FIELD_ALPHA={windrain:0.8,rain:0.8,temp:0.34,waves:0.36,sat:0.72};
+var FIELD_ALPHA={windrain:0.85,rain:0.92,temp:0.34,waves:0.36,sat:0.72};
 var SCALES={
  rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[168,205,252]],[0.5,[110,165,248]],[2,[96,102,235]],[5,[138,52,196]],[10,[168,32,104]],[20,[128,10,38]]]},
  temp:{min:24,max:34,unit:"°C",ticks:["24","26","28","30","32","34"],stops:[[24,[38,72,104]],[27,[40,96,96]],[29,[84,112,84]],[31,[152,112,64]],[34,[148,72,58]]]},
@@ -1442,18 +1442,25 @@ var SCALES={
 var RAIN_RAMP=[[0,[168,205,252]],[0.16,[110,165,248]],[0.34,[96,102,235]],[0.52,[138,52,196]],[0.72,[168,32,104]],[1,[128,10,38]]];
 var RAIN_LUT=(function(){var lut=[];
   for(var v=0;v<256;v++){
-    /* gentler low end (v2.1.12): light intensity stays pale blue instead of
-       jumping straight to saturated indigo speckle */
-    var tt=Math.pow(Math.max(0,Math.min(1,(v-30)/185)),1.15),c=RAIN_RAMP[RAIN_RAMP.length-1][1];
+    /* v2.1.13 — map the grayscale the feed ACTUALLY sends (measured on
+       live LibreWXR tiles 2026-12-17): fringe v<25 at low source alpha,
+       ordinary Maldives/Asia rain v35-60, heavy v65-79, severe v80+
+       (the feed's own colour schemes turn red there). The v2.1.12 curve
+       (v-30)/185 assumed severe at v215, so real rain landed at tt~0.1
+       in pale blue at alpha 0.16 — invisible on the dark map (median
+       effective alpha 0.16 over the Maldives, max 0.22 over Asia).
+       Now mid rain is purple at full strength; only the fringe, whose
+       source alpha is already faint, reads as a hint of blue. */
+    var tt=Math.max(0,Math.min(1,(v-14)/72)),c=RAIN_RAMP[RAIN_RAMP.length-1][1];
     for(var k=1;k<RAIN_RAMP.length;k++){if(tt<=RAIN_RAMP[k][0]){
       var f=(tt-RAIN_RAMP[k-1][0])/((RAIN_RAMP[k][0]-RAIN_RAMP[k-1][0])||1);
       c=RAIN_RAMP[k-1][1].map(function(x,j){return Math.round(x+(RAIN_RAMP[k][1][j]-x)*f)});break}}
-    lut.push([c[0],c[1],c[2],0.16+0.84*Math.pow(tt,1.2)]);
+    lut.push([c[0],c[1],c[2],0.58+0.42*tt]);
   }return lut})();
 function rainGradientCSS(alpha){
   return "linear-gradient(90deg,"+RAIN_RAMP.map(function(r){
     /* legend alpha rises with severity, matching the map */
-    return "rgba("+r[1].join(",")+","+(alpha==null?(0.38+0.62*r[0]).toFixed(2):alpha)+") "+Math.round(r[0]*100)+"%"}).join(",")+")";
+    return "rgba("+r[1].join(",")+","+(alpha==null?(0.58+0.42*r[0]).toFixed(2):alpha)+") "+Math.round(r[0]*100)+"%"}).join(",")+")";
 }
 function scaleColor(sc,v,alpha){
   var st=sc.stops;
@@ -2043,8 +2050,11 @@ function loadLibre(){
         }catch(e){done(e,tile)}
       };
       img.onerror=function(e){done(e,tile)};
+      /* options 1_0 = smooth, snow OFF (v2.1.13): 1_1 painted northern
+         snow as grayscale v101-186, i.e. fake severe rain over Asia;
+         tropical rain tiles are byte-identical either way */
       img.src=(d.host||"https://api.librewxr.net")+this.options.path+
-        "/256/"+coords.z+"/"+coords.x+"/"+coords.y+"/0/1_1.png";
+        "/256/"+coords.z+"/"+coords.x+"/"+coords.y+"/0/1_0.png";
       return tile;
     }});
     libreLayers=libreFrames.map(function(f,i){
@@ -2108,7 +2118,7 @@ function revealLibre(i){
   if(i!==libreShown&&!libreReady[i])return; /* never reveal an unloaded frame */
   libreShown=i;libreWait=0;
   if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
-  var target=activeLayer==="windrain"?0.78:0.86;
+  var target=activeLayer==="windrain"?0.85:0.92;
   libreLayers.forEach(function(l,j){
     if(map.hasLayer(l))l.setOpacity(j===i?target:0)});
   var n=libreLayers.length;
@@ -2166,7 +2176,7 @@ function currentField(){
   if(!GRID)return null;
   if(activeLayer==="temp")return{g:GRID.temp,sc:GRIDKEY==="asia"?SCALES.tempAsia:SCALES.temp,alpha:FIELD_ALPHA.temp};
   if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:FIELD_ALPHA.waves};
-  if(hasRain()){var rf=GRID.rainFrames||[];return{g:rf[Math.min(frameIdx,Math.max(0,rf.length-1))],sc:SCALES.rain,alpha:activeLayer==="windrain"?0.68:0.78,rain:true}}
+  if(hasRain()){var rf=GRID.rainFrames||[];return{g:rf[Math.min(frameIdx,Math.max(0,rf.length-1))],sc:SCALES.rain,alpha:activeLayer==="windrain"?0.78:0.88,rain:true}}
   return null;
 }
 function drawField(fade){
@@ -2191,7 +2201,7 @@ function drawField(fade){
     if(v==null||(f.rain&&v<0.08)){img.data[k+3]=0;continue}
     var col=scaleColor(f.sc,v,1).match(/[\d.]+/g);
     img.data[k]=+col[0];img.data[k+1]=+col[1];img.data[k+2]=+col[2];
-    img.data[k+3]=Math.round(255*f.alpha*(f.rain?0.18+0.82*Math.min(1,Math.sqrt(v/10)):1));
+    img.data[k+3]=Math.round(255*f.alpha*(f.rain?0.26+0.74*Math.min(1,Math.sqrt(v/8)):1));
   }
   octx.putImageData(img,0,0);
   var hLa=(GRID.lats[1]-GRID.lats[0])/2,hLo=(GRID.lons[1]-GRID.lons[0])/2;
