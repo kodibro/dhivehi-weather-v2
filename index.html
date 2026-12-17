@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.5 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.6 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -22,7 +22,7 @@ body.big{--fs:20px}
 a{color:#9fdcff}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-#alertStrip{display:none;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-weight:700;font-size:1.05em;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#alertStrip{display:none;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:700;font-size:1.05em;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #alertStrip.show{display:block}
 #alertStrip.green{background:#16a34a;color:#fff}#alertStrip.white{background:#f8fafc;color:#0b2a3f}
 #alertStrip.yellow{background:#facc15;color:#3a2c00}#alertStrip.orange{background:#f97316;color:#fff}
@@ -181,9 +181,8 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
   </div>
 </div>
 <div class="wrap">
-  <div id="alertStrip" role="alert"></div>
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.5</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.6</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -222,6 +221,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
       <p class="note" id="mapStatus"></p>
     </div>
   </section>
+  <div id="alertStrip" role="alert"></div>
 <section class="panel"><div class="hero" id="hero"><p class="note" id="loadingNote"></p></div></section>
   <section class="panel" data-panel="verdict">
     <h2><span id="verdictTitle"></span><button class="collapse" data-collapse></button></h2>
@@ -278,17 +278,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.5</p>
+    <p class="num">Dhivehi Weather v2.1.6</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.5 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.6 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.5";
+var VERSION="2.1.6";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -1301,6 +1301,15 @@ function gridRange(a,b,step){var o=[];for(var v=a;v<=b+step/2;v+=step)o.push(Mat
 var GRID_DEFS={asia:{lats:gridRange(-12,36,4),lons:gridRange(44,104,4)}, /* 208 pts */
  local:{lats:gridRange(-2.25,9,0.75),lons:gridRange(69.75,77.25,0.75)}}; /* 176 pts */
 var GRIDS={asia:{state:"idle",data:null},local:{state:"idle",data:null}};
+/* Quota guard (v2.1.6): Open-Meteo free quota is per-IP and Maldives is
+   largely CGNAT/shared IPs — repeated testing burned the hourly limit
+   (HTTP 429) on 2026-12-17. A grid younger than GRID_TTL is reused as-is
+   across layer switches, presets and reloads with ZERO requests; only a
+   stale grid, or an explicit Refresh/Retry (force), refetches. After a
+   failed fetch the stale grid keeps drawing and automatic retries back
+   off for GRID_BACKOFF instead of hammering a throttled API. */
+var GRID_TTL=3600e3,GRID_BACKOFF=600e3;
+function gridFresh(d){return !!(d&&d.at&&Date.now()-d.at<GRID_TTL)}
 function buildLayerRow(){
   var row=$("#layerRow");
   row.innerHTML=LAYER_DEFS.map(function(l){
@@ -1444,7 +1453,8 @@ function chooseGrid(){
   var key=desiredGridKey(),g=GRIDS[key];
   if(g.data){
     if(GRID!==g.data){GRID=g.data;GRIDKEY=key;paintLegend();drawField();clearParticles();
-      refreshMapLabels();updateTimeline();paintMapStatus();startParticles()}
+      refreshMapLabels();updateTimeline();paintMapStatus();startParticles();
+      if(activeLayer==="waves")loadMarine(key)}
   }else{
     if(!GRID&&GRIDS.asia.data){GRID=GRIDS.asia.data;GRIDKEY="asia";paintLegend();drawField()}
     loadGrid(key);paintMapStatus();
@@ -1547,7 +1557,7 @@ function gridCacheSave(key,d){
     store("dw2-grid-"+key,JSON.stringify({at:d.at,lats:d.lats,lons:d.lons,times:d.times,
       hourIdx:d.hourIdx,windSpd:rd(d.windSpd,1),windDir:rd(d.windDir,0),temp:rd(d.temp,1),
       rainFrames:d.rainFrames.map(function(f){return rd(f,2)}),
-      waves:rd(d.waves,2),waveDir:rd(d.waveDir,0)}));
+      waves:rd(d.waves,2),waveDir:rd(d.waveDir,0),wavesAt:d.wavesAt||null}));
   }catch(e){}
 }
 function gridCacheLoad(key){
@@ -1558,7 +1568,9 @@ function gridCacheLoad(key){
     d.at=c.at;d.times=c.times||[];d.hourIdx=c.hourIdx||0;
     d.windSpd=c.windSpd;d.windDir=c.windDir;d.temp=c.temp;
     if(c.rainFrames&&c.rainFrames.length)d.rainFrames=c.rainFrames;
-    d.waves=c.waves;d.waveDir=c.waveDir;d.stale=true;
+    d.waves=c.waves;d.waveDir=c.waveDir;
+    d.wavesAt=c.wavesAt||(c.waves?c.at:null); /* legacy cache: waves as old as grid */
+    d.stale=true;
     return finalizeGrid(d);
   }catch(e){return null}
 }
@@ -1584,18 +1596,24 @@ function fetchGridData(key,def,onProgress){
 }
 function loadGrid(key,force){
   var slot=GRIDS[key];if(!slot||slot.state==="loading")return;
-  if(slot.data&&!force&&slot.state==="ok")return;
   if(!slot.data){
     var cached=gridCacheLoad(key);
     if(cached){slot.data=cached;chooseGrid();drawField();refreshMapLabels();updateTimeline();startParticles()}
   }
+  if(!force&&gridFresh(slot.data)){slot.state="ok";paintMapStatus();
+    if(activeLayer==="waves")loadMarine(key);return}
+  if(!force&&slot.lastFail&&Date.now()-slot.lastFail<GRID_BACKOFF){
+    if(slot.data)slot.state="ok";
+    paintMapStatus();
+    if(activeLayer==="waves")loadMarine(key);
+    return} /* stale grid draws / fail + Retry shown, no hammering */
   slot.state="loading";paintMapStatus();
   var def=GRID_DEFS[key];
   function adopt(d,partial){
     d.at=Date.now();d.partial=!!partial;d.stale=false;
     if(slot.data&&slot.data.waves&&slot.data.lats.length===d.lats.length){
-      d.waves=slot.data.waves;d.waveDir=slot.data.waveDir}
-    slot.data=d;slot.state="ok";slot.err=null;
+      d.waves=slot.data.waves;d.waveDir=slot.data.waveDir;d.wavesAt=slot.data.wavesAt||null}
+    slot.data=d;slot.state="ok";slot.err=null;slot.lastFail=0;
     gridCacheSave(key,d);
     syncGridToHero();chooseGrid();drawField();refreshMapLabels();
     updateTimeline();paintMapStatus();startParticles();
@@ -1605,7 +1623,10 @@ function loadGrid(key,force){
     adopt(finalizeGrid(res.work),false);
   }).catch(function(e1){
     slot.err=e1&&e1.message?e1.message:String(e1);
+    slot.lastFail=Date.now();
     if(slot.data){slot.state="ok";paintMapStatus();return} /* cached grid keeps drawing, reason shown */
+    if(/HTTP 429/.test(slot.err)){slot.state="fail";paintMapStatus();return}
+    /* hourly quota exhausted: a second request would only burn more of it */
     /* last resort: one tiny 30-point request, same single-request path */
     var tiny={lats:[-8,0,8,16,24,32],lons:[52,64,76,88,100]};
     fetchGridData(key,tiny,null).then(function(res){
@@ -1616,12 +1637,18 @@ function loadGrid(key,force){
   });
 }
 function wavesHaveData(w){return !!(w&&w.some(function(r){return r&&r.some(function(v){return v!=null})}))}
-function loadMarine(key){
+function loadMarine(key,force){
   var slot=GRIDS[key];if(!slot||slot.marineState==="loading")return;
   if(slot.data&&wavesHaveData(slot.data.waves)){
     if(GRID&&GRIDKEY===key&&!wavesHaveData(GRID.waves)){GRID.waves=slot.data.waves;GRID.waveDir=slot.data.waveDir}
-    drawField();return}
+    drawField();
+    if(!force&&slot.data.wavesAt&&Date.now()-slot.data.wavesAt<GRID_TTL)return;
+    if(!force&&slot.marineLastFail&&Date.now()-slot.marineLastFail<GRID_BACKOFF)return;
+    /* waves stale: fall through and refetch once, old waves keep drawing */
+  }
   if(!slot.data){slot.marineQueued=true;loadGrid(key);return}
+  if(!force&&slot.marineLastFail&&Date.now()-slot.marineLastFail<GRID_BACKOFF){
+    drawField();paintMapStatus();return}
   slot.marineState="loading";paintMapStatus();
   var def={lats:slot.data.lats,lons:slot.data.lons},pts=[];
   def.lats.forEach(function(la){def.lons.forEach(function(lo){pts.push([la,lo])})});
@@ -1635,12 +1662,14 @@ function loadMarine(key){
         waveDir[row][col]=m.current.wave_direction}
     });
     if(!wavesHaveData(waves))throw new Error("marine response had no wave values");
-    slot.data.waves=waves;slot.data.waveDir=waveDir;slot.marineState="ok";slot.marineErr=null;
+    slot.data.waves=waves;slot.data.waveDir=waveDir;slot.data.wavesAt=Date.now();
+    slot.marineState="ok";slot.marineErr=null;slot.marineLastFail=0;
     if(GRID&&GRIDKEY===key){GRID.waves=waves;GRID.waveDir=waveDir}
     gridCacheSave(key,slot.data);
     drawField();paintMapStatus();
   }).catch(function(e){
     slot.marineState="fail";slot.marineErr=e&&e.message?e.message:String(e);
+    slot.marineLastFail=Date.now();
     drawField();paintMapStatus()});
 }
 function syncGridToHero(){
@@ -1937,7 +1966,7 @@ function paintMapStatus(forceFail){
       place.lat+","+place.lon+',7">'+esc(t("openWindy"))+"</a></span>";
     var r=$("#mapRetry");if(r)r.onclick=function(){
       if(activeLayer==="sat"){satState="idle";loadSatellite()}
-      else if(activeLayer==="waves"){slot.marineState="idle";loadMarine(desiredGridKey())}
+      else if(activeLayer==="waves"){slot.marineState="idle";loadMarine(desiredGridKey(),true)}
       else{var k=desiredGridKey();GRIDS[k].state="idle";loadGrid(k,true);loadRadar()}
       paintMapStatus()};
     return;
