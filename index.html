@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.7 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.8 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -93,45 +93,76 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min
 .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .model{background:rgba(255,255,255,.07);border:1px solid rgba(170,220,245,.14);border-radius:14px;padding:12px 14px}
 .model .k{color:var(--muted);font-size:.88em;font-weight:700}
-#map{height:560px;border-radius:14px;background:#07263d;z-index:1;direction:ltr;touch-action:pan-y}
+#map{height:560px;border-radius:14px;background:#051426;z-index:1;direction:ltr;touch-action:pan-y}
 @media(max-width:640px){#map{height:460px}}
 .mapwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .mapwrap.big #map{height:84vh}
-#mapGuard{position:absolute;z-index:800;left:12px;bottom:14px;direction:ltr;pointer-events:none}#mapGuard button{pointer-events:auto;background:rgba(6,36,56,.94);border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:.95em;min-height:40px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
-.layerrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+#mapGuard{position:absolute;z-index:800;left:50%;transform:translateX(-50%);bottom:60px;direction:ltr;pointer-events:none}#mapGuard button{pointer-events:auto;background:rgba(6,36,56,.94);border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:.95em;min-height:40px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.modelrow{position:absolute;z-index:820;left:10px;top:10px;display:flex;gap:4px;direction:ltr;background:rgba(5,22,38,.78);border:1px solid rgba(170,210,240,.22);border-radius:999px;padding:3px}
+.modelrow .pill{padding:4px 11px;min-height:32px;font-size:.8em;font-weight:600;color:rgba(226,240,250,.85)}
+.modelrow .pill.on{background:#f4f8fb;color:#0b2438;font-weight:800}
+.layerrow{position:absolute;z-index:820;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;direction:ltr;max-width:calc(100% - 215px)}
+.layerrow .pill{background:rgba(5,22,38,.86);border:1px solid rgba(170,210,240,.28);color:#eaf4fb;padding:7px 14px;min-height:38px;font-size:.9em;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.layerrow .pill.on{background:#f4f8fb;color:#0b2438;border-color:#f4f8fb;font-weight:800}
 .presetrow{display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:8px;align-items:center}
 .presetrow .pill{flex:1;font-weight:700;min-height:44px;padding:8px 4px;white-space:normal;line-height:1.25;font-size:.95em}
-.layerrow .spacer{flex:1}
 .mapctl{position:absolute;z-index:810;display:flex;gap:6px}
 .mapctl.tl{top:10px;left:10px}
 .mapctl.tr{top:10px;right:10px}
 .mapctl button{background:rgba(6,36,56,.92);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;min-height:42px;font-weight:700;font-size:.9em;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .mapctl button:hover{border-color:var(--accent)}
-#mapAttr{display:none}
-#mapReadout{position:absolute;z-index:810;left:10px;bottom:36px;max-width:calc(100% - 100px);background:rgba(6,36,56,.92);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.88em;display:none;}
+#mapReadout{position:absolute;z-index:810;left:10px;top:56px;max-width:calc(100% - 100px);background:rgba(6,36,56,.92);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.88em;display:none;}
 #mapLoading{position:absolute;z-index:820;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,26,42,.45);font-weight:700}
 #mapLoading.show{display:flex}
-.timeline{display:none;align-items:center;gap:10px;margin-top:10px;direction:ltr;flex-wrap:wrap}
+.timeline{display:none;align-items:center;gap:12px;margin-top:10px;direction:ltr;flex-wrap:nowrap;background:rgba(10,38,60,.72);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
 .timeline.show{display:flex}
-.timeline button{background:var(--accent);color:#20303c;border-radius:50%;width:44px;height:44px;min-height:44px;font-size:1.05em;font-weight:800;flex:0 0 auto}
-.timeline input[type=range]{flex:1;accent-color:var(--accent);height:36px}
-.timeline .ftime{font-weight:700;font-variant-numeric:tabular-nums;font-size:.92em;min-width:0}
-.legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82em;margin-top:8px;direction:ltr;flex-wrap:wrap}
-.legend .grad{flex:1;min-width:120px;height:10px;border-radius:99px;background-color:#0a2233;border:1px solid rgba(170,220,245,.28)}
-.legend .ticks{display:flex;justify-content:space-between;flex:1}
-.legendwrap{flex:1;min-width:160px}.legend .ticks span{white-space:nowrap;font-size:.92em}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:brightness(.44) saturate(.55) contrast(1.05)}.leaflet-sat-pane img{mix-blend-mode:screen;filter:saturate(.6) brightness(.92)}img.radar-tiles{filter:saturate(.5) brightness(.88)}
-.leaflet-container{font-family:inherit;background:#07263d}
+.timeline button{background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:42px;height:42px;min-height:42px;font-size:1em;font-weight:800;flex:0 0 auto}
+.timeline button:disabled{opacity:.35;cursor:default}
+.timeline input[type=range]{flex:1;min-width:60px;accent-color:#ffc93c;height:36px}
+.timeline .ftime{font-weight:700;font-variant-numeric:tabular-nums;font-size:.92em;white-space:nowrap;background:rgba(4,20,36,.78);border:1px solid rgba(170,210,240,.22);border-radius:999px;padding:6px 14px}
+.timeline .ftime b{color:#ffc93c}
+.legend{position:absolute;z-index:820;left:10px;bottom:10px;width:168px;color:rgba(226,240,250,.92);font-size:.78em;direction:ltr;background:rgba(4,19,34,.78);border:1px solid rgba(170,210,240,.2);border-radius:12px;padding:8px 11px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.legend .ltitle{font-weight:700;margin-bottom:5px;color:#fff}
+.legend .lsub{color:rgba(200,226,244,.75);margin-top:4px}
+.legend .grad{display:block;height:8px;border-radius:99px;background-color:rgba(10,34,51,.6);border:1px solid rgba(170,220,245,.25)}
+.legend .ticks{display:flex;justify-content:space-between;margin-top:3px}
+.legend .ticks span{white-space:nowrap}
+.legend .streakrow{display:flex;align-items:center;gap:8px;margin:3px 0;color:rgba(226,240,250,.9)}
+.legend .streak{display:inline-block;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff)}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:grayscale(1) sepia(.92) hue-rotate(175deg) saturate(2.1) brightness(.8) contrast(1.15)}.leaflet-sat-pane img{mix-blend-mode:screen;filter:saturate(.42) brightness(.86)}img.libre-tiles{filter:hue-rotate(75deg) saturate(.82) brightness(.96)}
+.leaflet-container{font-family:inherit;background:#051426}
+.leaflet-bottom.leaflet-right{bottom:56px}
+.leaflet-control-attribution{opacity:.78}
+@media(max-width:640px){.layerrow{max-width:calc(100% - 16px);right:8px;bottom:8px}.layerrow .pill{padding:6px 10px;min-height:36px;font-size:.84em}.legend{left:8px;bottom:96px;width:148px}#mapGuard{bottom:auto;top:118px}.leaflet-bottom.leaflet-right{bottom:150px}.timeline .ftime{font-size:.84em;padding:5px 10px}}
 .leaflet-bar a{background:rgba(6,36,56,.94);color:var(--ink);border-color:var(--line);width:40px;height:40px;line-height:40px;font-size:20px}
 .leaflet-bar a:hover{background:rgba(14,64,94,.95)}
 .leaflet-control-attribution{background:rgba(4,26,42,.72)!important;color:rgba(220,238,248,.75);font-size:10px}
 .leaflet-control-attribution a{color:rgba(159,220,255,.9)}
-.isle-label{background:none;border:none;box-shadow:none;color:#eaf6fd;font-weight:700;font-size:12px;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.85);white-space:nowrap;text-align:center;line-height:1.25}
-.isle-label .tp{color:#ffe9a8;font-size:11px}
+.isle-label{background:none;border:none;box-shadow:none;color:#f2f8fc;font-weight:600;font-size:11.5px;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.85);white-space:nowrap;text-align:center;line-height:1.25}
+.isle-label .tp{color:rgba(207,230,245,.92);font-size:11px}
 .isle-label.major{font-size:13.5px}
-.region-label{background:none;border:none;box-shadow:none;color:#eaf6fd;font-weight:700;font-size:12.5px;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.9);white-space:nowrap;text-align:center;line-height:1.25}
-.region-label .tp{color:#ffe9a8;font-size:11.5px}
-.region-label.country{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(234,246,253,.92)}
-.place-pin{background:var(--accent);color:#20303c;border:2px solid #fff3d6;border-radius:999px;padding:3px 11px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.55);text-align:center}
+.region-label{background:none;border:none;box-shadow:none;color:#f2f8fc;font-weight:600;font-size:12px;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.9);white-space:nowrap;text-align:center;line-height:1.25}
+.region-label .tp{color:rgba(207,230,245,.92);font-size:11px}
+.region-label.country{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#fff}
+.region-label .pillbg{display:inline-block;background:rgba(4,18,32,.76);border:1px solid rgba(170,205,235,.2);padding:2px 10px;border-radius:999px}
+.region-label.sea{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(148,182,210,.62);font-weight:600}
+.cyc-banner{display:none;margin-top:10px;background:rgba(180,60,40,.28);border:1px solid rgba(255,150,110,.65);border-radius:14px;padding:11px 15px;font-weight:700}
+.cyc-banner.show{display:block}
+.cyc-panel{margin-top:10px;background:rgba(4,22,38,.62);border:1px solid var(--line);border-radius:14px;padding:12px 15px}
+.cyc-panel h3{margin:0 0 6px;font-size:1.05em}
+.cyc-tablewrap{max-height:250px;overflow:auto;margin-top:8px;border-radius:10px}
+.cyc-table{width:100%;border-collapse:collapse;font-size:.88em;direction:ltr}
+.cyc-table th,.cyc-table td{padding:5px 8px;text-align:left;border-bottom:1px solid rgba(170,210,240,.12);white-space:nowrap}
+.cyc-table tr.nowrow{background:rgba(255,150,60,.32);font-weight:700}
+.catbadge{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:800;color:#10222e;background:#facc15}
+.catbadge.d{background:#6db3f2}.catbadge.ts{background:#3ecf8e}.catbadge.c1{background:#a3e635}
+.catbadge.c2{background:#facc15}.catbadge.c3{background:#fb923c}.catbadge.c4{background:#f87171}.catbadge.c5{background:#e879f9}
+.newbadge{background:#dc2626;color:#fff;border-radius:6px;padding:1px 8px;font-weight:800;font-size:.82em}
+.cyc-marker{background:rgba(6,30,48,.92);border:2px solid #ffb020;color:#fff;border-radius:999px;padding:3px 11px;font-weight:800;font-size:12px;white-space:nowrap;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.low-marker{text-align:center}
+.low-marker .lc{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(205,55,45,.92);color:#fff;font-weight:900;font-size:15px;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.low-marker .ll{display:block;margin-top:2px;background:rgba(4,18,32,.78);color:#f2f8fc;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.equator-label{background:none;border:none;box-shadow:none;color:rgba(220,238,250,.85);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-align:center;text-shadow:0 1px 5px #000,0 0 9px rgba(0,0,0,.85)}
+.place-pin{background:#f4f8fb;color:#0b2438;border:1px solid rgba(255,255,255,.85);border-radius:999px;padding:3px 11px;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.55);text-align:center}
 .place-pin.compact{font-size:10.5px;padding:2px 8px;border-width:1.5px}
 .wxcanvas{position:absolute;left:0;top:0;pointer-events:none}
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -182,7 +213,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 </div>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.7</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.8</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -204,21 +235,24 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     <p class="sub" id="mapSub"></p>
     <div class="pbody">
       <div class="presetrow" id="presetRow" role="group" aria-label="Map region"></div>
-      <div class="layerrow" id="layerRow"></div>
       <div class="mapwrap" id="mapWrap">
         <div id="map"></div>
         <div class="mapctl tr"><button id="mapExpand" type="button" aria-pressed="false"></button><button id="mapLock" type="button" style="display:none"></button></div>
-        <div id="mapReadout"></div><div id="mapAttr"></div>
+        <div id="mapReadout"></div>
         <div id="mapLoading"></div>
         <div id="mapGuard"><button id="mapActivate" type="button"></button></div>
+        <div class="modelrow" id="modelRow" role="group" aria-label="Forecast model"></div>
+        <div class="legend" id="mapLegend"></div>
+        <div class="layerrow" id="layerRow"></div>
       </div>
       <div class="timeline" id="mapTimeline">
         <button id="mapPlay" type="button" aria-label="Play / pause">▶</button>
         <input type="range" id="mapScrub" min="0" max="0" step="1" value="0" aria-label="Map time">
         <span class="ftime" id="mapFrameTime"></span>
       </div>
-      <div class="legend" id="mapLegend"></div>
       <p class="note" id="mapStatus"></p>
+      <div class="cyc-banner" id="cycBanner" role="alert"></div>
+      <div class="cyc-panel" id="cycPanel"></div>
     </div>
   </section>
   <div id="alertStrip" role="alert"></div>
@@ -278,17 +312,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.7</p>
+    <p class="num">Dhivehi Weather v2.1.8</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.7 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.8 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.6";
+var VERSION="2.1.8";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -325,11 +359,11 @@ hourly:"🕐 Next 24 hours & rain · 48 hours",hourlySub:"Same model, same numbe
 days:"📅 7-day forecast",models:"🧭 Do the models agree?",modelsSub:"Tropical showers are small — models place them differently. Here is the honest spread for the next 24 hours, not one pretend number.",
 agree:"Models mostly agree.",disagree:"Models disagree on rain — trust the range, not one number.",rain24:"Rain 24h",tempNow:"Temp now",
 map:"🗺️ Live weather map",mapSub:"Our own animated Asia-region map — flowing wind, real satellite clouds, rain, temperature and waves, so systems approaching the Maldives are visible. Same map on web and in the APK.",mapTap:"👆 Tap to use the map",
-windL:"💨 Wind",outlinesL:"🗺️ Outlines",sat:"🛰️ Satellite",rainL:"🌧️ Rain",tempL:"🌡️ Temperature",wavesL:"🌊 Waves",
+windRainL:"Wind + rain",windL:"Wind",outlinesL:"Outlines",sat:"Satellite",rainL:"Rain",tempL:"Temperature",wavesL:"Waves",legendRain:"Rain (mm/h)",legendWindSub:"streaks = wind",legendWind:"Wind streaks — longer = stronger",
 mapLock:"🔒 Lock map",mapAsia:"🌏 Asia",mapFit:"🇲🇻 Whole Maldives",mapExpand:"⛶ Bigger",mapShrink:"⛶ Smaller",mapLoading:"Loading map data…",
 mapFail:"This map layer could not load. Nothing is faked — tap Retry, or open Windy as a backup.",retry:"↻ Retry",openWindy:"Open in Windy ↗",
-srcWind:"Model wind (Open-Meteo) — animated particles, speed in km/h",srcSat:"Observed — Himawari satellite infrared (NASA GIBS), cloud tops coloured by temperature (scale approximate; far-western edge is beyond the satellite disk)",
-srcRain:"Model rain (soft field, Open-Meteo, mm/h) + observed RainViewer radar (sharper colours) where coverage exists — radar coverage over the Maldives is sparse",
+srcWindRain:"Wind (Open-Meteo model) + observed rain (LibreWXR: NOAA RRQPE/ECMWF) — white streaks are wind, colour only where rain falls",srcWindRainModel:"Wind + model rain forecast (Open-Meteo) — purple blobs where rain is forecast; observed rain (LibreWXR) unreachable right now",srcWind:"Model wind (Open-Meteo) — white streaks only, longer and brighter where wind is stronger",srcSat:"Observed — Himawari satellite infrared (NASA GIBS), cloud tops coloured by temperature (scale approximate; far-western edge is beyond the satellite disk)",
+srcRain:"Observed rain (LibreWXR: NOAA RRQPE satellite + ECMWF fill, CC-BY-4.0) — colour only where rain falls",srcRainModel:"Model rain forecast (Open-Meteo, mm/h) — purple blobs where rain is forecast; observed rain (LibreWXR) unreachable, and there is no radar coverage over the Maldives",legendObserved:"observed rain",legendModel:"model forecast",cycTitle:"🌀 Cyclone watch",cycNone:"No active cyclone in the Asia / Indian Ocean region right now (GDACS).",cycFail:"Cyclone data unavailable right now — nothing is invented. Check GDACS and MMS warnings.",cycChecked:"checked",cycFrom:"from Hulhumalé",cycMoving:"moving",cycNew:"NEW",cycTableNote:"GDACS feed gives track class per point, not wind/pressure per point — current max wind above; pressure not in feed.",lowWatch:"low pressure area — watch",lowNone:"No notable low-pressure centre in the model grid right now.",lowNote:"Model guidance only — NOT an official cyclone or formation forecast. Official outlook: IMD RSMC New Delhi.",
 srcTemp:"Model temperature (Open-Meteo)",srcWaves:"Model waves (Open-Meteo marine) — height in metres; arrows point where waves travel TO (the Sea panel direction is where they come FROM)",
 frameAt:"Frame",agoMin:"min ago",nowWord:"now",tapHint:"Tap the map for values there.",
 cams:"📷 Live cameras",camsSub:"Tap a camera to play. If a feed is down it says OFFLINE — old footage is never shown.",
@@ -337,7 +371,7 @@ live:"● LIVE",photo:"◉ PHOTO",off:"○ OFFLINE",tapPlay:"Tap to play live",c
 sun:"☀️ Sun, moon & air",sunrise:"Sunrise",sunset:"Sunset",moon:"Moon",aqi:"Air quality (US AQI)",pm25:"PM2.5",
 fish:"🎣 Fishing conditions",fishBest:"Calmest window next 24h",fishNote:"From model wind + waves for this place. Check MMS before going out.",
 dlWin:"⬇ Download for Windows",dlApk:"⬇ Download Android APK",
-foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, RainViewer radar, Natural Earth country outlines, Esri satellite basemap (no labels). No account, no server of ours.",
+foot:"Live in your browser: Open-Meteo forecast, marine & map grids, Rainbow rain nowcast, VRMM METAR observation, MMS official alerts, NASA GIBS Himawari satellite, Rain: LibreWXR (NOAA RRQPE/ECMWF) CC-BY-4.0, Esri dark base tinted navy, Natural Earth land and outlines (no labels). No account, no server of ours.",
 footWarn:"Never trust a forecast over an official warning. Follow MMS and NDMA for safety.",
 wxFail:"Weather could not be loaded. Check your connection and tap Refresh — no numbers are invented.",
 welcome:[["🌦️","Dhivehi Weather","Live weather for the Maldives, Dhivehi first — rain, sea, alerts, cameras and map in one clean page."],
@@ -360,11 +394,11 @@ hourly:"🕐 ކުރިޔަށް އޮތް 24 ގަޑިއިރު އަދި ވާރޭ · 
 days:"📅 ކުރިޔަށް އޮތް 7 ދުވަސް",models:"🧭 މޮޑެލްތައް އެއްބަސްވޭތޯ؟",modelsSub:"ޓްރޮޕިކަލް ވާރޭ ކުދި — މޮޑެލްތަކުން ތަފާތު ތަނެއްގައި ދައްކައި. 24 ގަޑިއިރުގެ ހަގީގީ ތަފާތު މިތާ، އެއް ނަންބަރެއް ނޫން.",
 agree:"މޮޑެލްތައް ގިނަ ގޮތުން އެއްބަސްވޭ.",disagree:"ވާރޭގައި މޮޑެލްތައް ތަފާތު — ރޭންޖަށް އިތުބާރު ކުރޭ، އެއް ނަންބަރަކަށް ނޫން.",rain24:"24 ގަޑިއިރުގެ ވާރޭ",tempNow:"މިހާރުގެ ފިނިހޫނުމިން",
 map:"🗺️ ލައިވް މޫސުން މެޕް",mapSub:"އަހަރެމެންގެ އަމިއްލަ އޭޝިއާ ސަރަހައްދު މެޕް — ވައި، ސެޓެލައިޓް ވިލާ، ވާރޭ، ފިނިހޫނުމިން އަދި ރާޅު. ދިވެހިރާއްޖެއަށް އަންނަ މޫސުން ދެކޭނެ. ވެބާއި APK ގައި އެއްގޮތް.",mapTap:"👆 މެޕް ބޭނުންކުރުމަށް ޖަހާ",
-windL:"💨 ވައި",outlinesL:"🗺️ ސަރަހައްދު",sat:"🛰️ ސެޓެލައިޓް",rainL:"🌧️ ވާރޭ",tempL:"🌡️ ފިނިހޫނުމިން",wavesL:"🌊 ރާޅު",
+windRainL:"ވައި + ވާރޭ",windL:"ވައި",outlinesL:"ސަރަހައްދު",sat:"ސެޓެލައިޓް",rainL:"ވާރޭ",tempL:"ފިނިހޫނުމިން",wavesL:"ރާޅު",legendRain:"ވާރޭ (mm/h)",legendWindSub:"ރޮނގު = ވައި",legendWind:"ވައި — ދިގު ރޮނގު = ބާރު ވައި",
 mapLock:"🔒 މެޕް ބަންދުކުރޭ",mapAsia:"🌏 އޭޝިއާ",mapFit:"🇲🇻 ރާއްޖެ ފުރިހަމަ",mapExpand:"⛶ ބޮޑުކުރޭ",mapShrink:"⛶ ކުޑަކުރޭ",mapLoading:"މެޕް ޑޭޓާ ލޯޑުވަމުން…",
 mapFail:"މި މެޕް ލޭޔަރު ލޯޑުނުވި. އެއްޗެއް ހަދާފައެއް ނުވާނެ — އަލުން ބަލާ އަށް ޖަހާ، ނުވަތަ Windy ހުޅުވާ.",retry:"↻ އަލުން ބަލާ",openWindy:"Windy ހުޅުވާ ↗",
-srcWind:"މޮޑެލް ވައި (Open-Meteo) — އެނިމޭޓެޑް ޕާޓިކަލް، ސްޕީޑް km/h",srcSat:"މަޝާހަދާ — Himawari ސެޓެލައިޓް އިންފްރާރެޑް (NASA GIBS)",
-srcRain:"މޮޑެލް ވާރޭ ފޯރްކާސްޓް (Open-Meteo, mm/ގަޑި) — ރޭޑަރު އޮތް ތަނެއްގައި މައްޗަށް",
+srcWindRain:"ވައި (Open-Meteo މޮޑެލް) + މަޝާހަދާ ވާރޭ (LibreWXR) — ހުދު ރޮނގު ވައި، ވާރޭ އޮތް ތަނެއްގައި އެކަނި ކުލަ",srcWindRainModel:"ވައި + މޮޑެލް ވާރޭ ފޯރްކާސްޓް (Open-Meteo) — ވާރޭ ލިބޭނެ ތަނެއްގައި ޕާޕަލް؛ މަޝާހަދާ ވާރޭ މިހާރު ނުލިބޭ",srcWind:"މޮޑެލް ވައި (Open-Meteo) — ހުދު ރޮނގު އެކަނި، ބާރު ވައިގައި ދިގު އަދި އަލި",srcSat:"މަޝާހަދާ — Himawari ސެޓެލައިޓް އިންފްރާރެޑް (NASA GIBS)",
+srcRain:"މަޝާހަދާ ވާރޭ (LibreWXR: NOAA RRQPE + ECMWF) — ވާރޭ އޮތް ތަނެއްގައި އެކަނި ކުލަ",srcRainModel:"މޮޑެލް ވާރޭ ފޯރްކާސްޓް (Open-Meteo, mm/h) — ވާރޭ ލިބޭނެ ތަނެއްގައި ޕާޕަލް؛ މަޝާހަދާ ވާރޭ ނުލިބޭ، ދިވެހިރާއްޖޭގައި ރޭޑަރު ކަވަރޭޖެއް ނެތް",legendObserved:"މަޝާހަދާ ވާރޭ",legendModel:"މޮޑެލް ފޯރްކާސްޓް",cycTitle:"🌀 ސައިކްލޯން ބެލުން",cycNone:"މިހާރު އޭޝިއާ / ހިންދު ކަނޑު ސަރަހައްދުގައި ސައިކްލޯނެއް ނެތް (GDACS).",cycFail:"ސައިކްލޯން މައުލޫމާތު މިހާރު ނުލިބޭ — އެއްޗެއް ހަދާފައެއް ނުވާނެ. GDACS އަދި MMS ބަލާ.",cycChecked:"ބެލުނީ",cycFrom:"ހުޅުމާލެއިން",cycMoving:"ދަނީ",cycNew:"އާ",cycTableNote:"GDACS ފީޑުގައި ކޮންމެ ޕޮއިންޓަކަށް ވައި/ޕްރެޝަރ ނެތް — މިހާރުގެ އެންމެ ބާރު ވައި މަތީގައި.",lowWatch:"ޕްރެޝަރ މަދު ސަރަހައްދު — ބަލަމުން",lowNone:"މިހާރު މޮޑެލް ގްރިޑުގައި ފާހަގަކުރެވޭ ޕްރެޝަރ މަދު މަރުކަޒެއް ނެތް.",lowNote:"މޮޑެލް ގައިޑަންސް އެކަނި — ރަސްމީ ސައިކްލޯނެއް ނުވަތަ އުފެދުމުގެ ފޯރްކާސްޓެއް ނޫން. ރަސްމީ އައުޓްލުކް: IMD RSMC New Delhi.",
 srcTemp:"މޮޑެލް ފިނިހޫނުމިން (Open-Meteo)",srcWaves:"މޮޑެލް ރާޅު (Open-Meteo marine) — މަތި މީޓަރުން؛ އޭރޯ ދައްކަނީ ރާޅު ދާ ދިމާ (ޕެނަލުގައި ދައްކަނީ އަންނަ ދިމާ)",
 frameAt:"ފްރޭމް",agoMin:"މިނެޓް ކުރިން",nowWord:"މިހާރު",tapHint:"އެ ތަނުގެ ނަންބަރު ބެލުމަށް މެޕަށް ޖަހާ.",
 cams:"📷 ލައިވް ކެމެރާތައް",camsSub:"ކުޅުވުމަށް ކެމެރާއަށް ޖަހާ. ފީޑު ބަންދުނަމަ OFFLINE ދައްކާނެ — ދާދި ވީޑިއޯ ނުދައްކާނެ.",
@@ -372,7 +406,7 @@ live:"● ލައިވް",photo:"◉ ފޮޓޯ",off:"○ ނުހިނގޭ",tapPlay:"�
 sun:"☀️ އިރު، ހަނދު އަދި ހަވާ",sunrise:"އިރު އަރާ ވަގުތު",sunset:"އިރު އޮއްސޭ ވަގުތު",moon:"ހަނދު",aqi:"ހަވާގެ ސިއްހަތު (US AQI)",pm25:"PM2.5",
 fish:"🎣 މަސްވެރިކަމުގެ ހާލަތު",fishBest:"24 ގަޑިއިރުގެ އެންމެ މަޑު ވަގުތު",fishNote:"މި ތަނުގެ މޮޑެލް ވައި + ރާޅުން. ނިކުތުމުގެ ކުރިން MMS ބަލާ.",
 dlWin:"⬇ Windows އަށް ޑައުންލޯޑްކުރޭ",dlApk:"⬇ Android APK ޑައުންލޯޑްކުރޭ",
-foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، RainViewer ރޭޑަރު، Natural Earth ސަރަހައްދު، Esri ސެޓެލައިޓް މެޕް. އެކައުންޓެއް ނެތް.",
+foot:"ބްރައުޒަރުގައި ލައިވް: Open-Meteo ފޯރްކާސްޓް + މެރިން، Rainbow ވާރޭ، VRMM METAR މަޝާހަދާ، MMS ރަސްމީ އެލާޓް، NASA GIBS Himawari ސެޓެލައިޓް، Rain: LibreWXR (NOAA RRQPE/ECMWF) CC-BY-4.0، Natural Earth ސަރަހައްދު، Esri ޑާކް މެޕް. އެކައުންޓެއް ނެތް.",
 footWarn:"ފޯރްކާސްޓަށްވުރެ އޮފިޝަލް ވޯނިންގަށް އިތުބާރު ކުރައްވާ. MMS އަދި NDMA ގެ އިރުޝާދަށް ތަބާވެ ވަޑައިގަންނަވާ.",
 wxFail:"މޫސުން ލޯޑުނުވި. ކަނެކްޝަން ބަލައި އަޕްޑޭޓްކުރޭ އަށް ޖަހާ — ނަންބަރެއް ހަދާފައެއް ނުވާނެ.",
 welcome:[["🌦️","ދިވެހި މޫސުން","ދިވެހިރާއްޖޭގެ ލައިވް މޫސުން، ދިވެހި ފުރަތަމަ — ވާރޭ، ކަނޑު، އެލާޓް، ކެމެރާ އަދި މެޕް އެއް ސާފު ޕޭޖެއްގައި."],
@@ -708,21 +742,45 @@ function applyLang(){
   $("#footNote").textContent=t("foot");$("#footWarn").textContent=t("footWarn");
   $$("[data-collapse]").forEach(function(b){
     var p=b.closest(".panel");b.textContent=p.classList.contains("closed")?"＋":"－";});
-  buildPresetRow();buildLayerRow();renderCams();renderAll();paintMapStatus();refreshMapLabels();
+  buildPresetRow();buildLayerRow();buildModelRow();updateTimeline();renderCams();renderCyclonePanel();renderAll();paintMapStatus();refreshMapLabels();
 }
 /* ---------- map: OUR OWN animated weather map — one code path for web + APK.
    Canvas particles/fields over a dark labelled basemap. Data: Open-Meteo grid
    (wind/temp/rain/waves, model), NASA GIBS Himawari IR (observed satellite),
-   RainViewer radar overlay. No iframe, no API keys, plain HTTPS — identical
+   LibreWXR observed-rain tiles. No iframe, no API keys, plain HTTPS — identical
    in a browser and in the Android WebView wrap. Windy is only a fallback link. */
-var map=null,activeLayer="wind",mapReady=false,mapActive=false,mapExpanded=false,mapVisible=false;
+var map=null,activeLayer="windrain",mapReady=false,mapActive=false,mapExpanded=false,mapVisible=false;
 var GRID=null,GRIDKEY="asia",activePreset="asia",refLayer=null;
-var satLayers=[],satFrames=[],satState="idle",radarLayer=null,radarState="idle";
+var satLayers=[],satFrames=[],satState="idle";
+var libreLayers=[],libreFrames=[],libreState="idle",libreLastFail=0; /* observed rain */
 var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[],tapMarker=null;
-var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[]; /* default ON */
+var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[],landLayers=[],baseTile=null; /* default ON */
 var fieldCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
-var LAYER_DEFS=[{id:"wind",key:"windL"},{id:"sat",key:"sat"},{id:"rain",key:"rainL"},
- {id:"temp",key:"tempL"},{id:"waves",key:"wavesL"}];
+var LAYER_DEFS=[{id:"windrain",key:"windRainL"},{id:"wind",key:"windL"},{id:"rain",key:"rainL"},
+ {id:"sat",key:"sat"},{id:"temp",key:"tempL"},{id:"waves",key:"wavesL"}];
+function hasWind(){return activeLayer==="wind"||activeLayer==="windrain"}
+function hasRain(){return activeLayer==="rain"||activeLayer==="windrain"}
+/* wind/rain/temp grid model (Open-Meteo): ECMWF default, remembered */
+var MODELS=[{id:"ecmwf",api:"ecmwf_ifs",label:"ECMWF"},{id:"gfs",api:"gfs_seamless",label:"GFS"},
+ {id:"icon",api:"icon_seamless",label:"ICON"}];
+var gridModel=MODELS.filter(function(m){return m.id===store("dw2-model")})[0]||MODELS[0];
+function buildModelRow(){
+  var el=$("#modelRow");if(!el)return;
+  el.innerHTML=MODELS.map(function(m){
+    return '<button type="button" class="pill'+(gridModel.id===m.id?" on":"")+'" data-model="'+m.id+
+      '" aria-pressed="'+(gridModel.id===m.id)+'">'+m.label+"</button>"}).join("");
+  if(!el._bound){el._bound=true;el.addEventListener("click",function(e){
+    var b=e.target.closest("[data-model]");if(b)setGridModel(b.dataset.model)});}
+}
+function setGridModel(id){
+  var m=MODELS.filter(function(x){return x.id===id})[0];
+  if(!m||m.id===gridModel.id)return;
+  gridModel=m;store("dw2-model",m.id);buildModelRow();
+  /* other model's grids are cached separately; old grid keeps drawing
+     until the new model's grid lands, so the map never blanks */
+  ["asia","local"].forEach(function(k){GRIDS[k].data=null;GRIDS[k].state="idle";GRIDS[k].err=null});
+  loadGrid(desiredGridKey());paintMapStatus();
+}
 /* ----- country / coastline outlines (v2.1.5): Natural Earth (public domain),
    embedded so web + APK are identical with no extra request. Region lines:
    ne_50m_admin_0_countries clipped to lon 40-125 / lat -22-46, simplified
@@ -730,7 +788,7 @@ var LAYER_DEFS=[{id:"wind",key:"windL"},{id:"sat",key:"sat"},{id:"rain",key:"rai
    rings (175 islands, simplified 0.0007 deg) so the atoll chain reads at
    Maldives/Hulhumale zoom. Stored as encoded polylines (lat,lon deltas);
    region precision 2, Maldives precision 4. Drawn in outlinePane (420):
-   above satellite (405) and wind/rain/temp/waves/radar (410), below labels
+   above satellite (405) and wind/rain/temp/waves (410), below labels
    and the place pin. No fill, pointer-events none — pan/zoom/tap untouched. */
 var OUTLINE_REGION=[
 "agByjIb@dBb@p@VPh@Lz@I~@zBf@rBR`Bd@fABr@d@nBb@z@d@Vj@r@HlAIx@d@fAf@j@d@zBX`Ft@t@Ll@b@VJv@KZ\\r@JdAYjAFZ[@uAp@sAIa@H]Ze@?{B`@WCe@NSf@SGJQKA_ANkAWcAF_AiAWAYJu@GKOQHY_@Ae@Xa@Hi@Oo@EeEXmALyCGsA~@q@?_@_@{@cA[mCuB{AkEkAmPrIuCDMzBy@",
@@ -1268,30 +1326,53 @@ function buildOutlines(){
     return L.polyline(pts,{pane:"outlinePane",renderer:renderer,interactive:false,
       color:color,weight:weight,opacity:1,lineJoin:"round",lineCap:"round",fill:false});
   }
-  /* dark halo first, pale line on top: readable over grey satellite cloud,
-     dark ocean and colour fields alike. Maldives slightly stronger/warmer. */
+  /* Flat slate-blue land over the dark navy ocean (v8 look): the same
+     Natural Earth rings, filled. Always on — the outlines toggle controls
+     only the pale coastline/border lines over it. */
+  function land(rings,color,op){
+    /* closed rings only: region rings clipped at the data edge are open
+       fragments — filling those would cut straight diagonals across land */
+    var closed=rings.filter(function(r){
+      return r.length>2&&Math.hypot(r[0][0]-r[r.length-1][0],r[0][1]-r[r.length-1][1])<0.6});
+    return L.geoJSON({type:"MultiPolygon",coordinates:closed.map(function(r){
+      return [r.map(function(pt){return [pt[1],pt[0]]})]})},
+      {pane:"landPane",renderer:L.canvas({pane:"landPane",padding:0.5}),
+       interactive:false,style:{fillColor:color,fillOpacity:op,stroke:false}});
+  }
+  landLayers=[land(region,"#33587c",0.3),land(mv,"#3a5f82",0.85)];
+  landLayers.forEach(function(l){l.addTo(map)});
+  /* thin pale coastlines, faint dark halo under them */
   outlineLayers=[
-    line(region,"rgba(2,20,34,.55)",3),
-    line(region,"rgba(255,255,255,.85)",1.3),
-    line(mv,"rgba(2,20,34,.6)",3.6),
-    line(mv,"rgba(255,233,168,.95)",1.7)];
-  outlineGroup=L.layerGroup(outlineLayers);
+    line(region,"rgba(2,16,28,.5)",2.2),
+    line(region,"rgba(214,232,244,.72)",1),
+    line(mv,"rgba(2,16,28,.55)",3),
+    line(mv,"rgba(240,248,252,.92)",1.4)];
+  /* equator: subtle dashed pale line, above fields, below labels/pin;
+     rides with the Outlines toggle (default on) */
+  var equator=L.polyline([[0,40],[0,125]],{pane:"outlinePane",renderer:renderer,
+    interactive:false,color:"rgba(220,238,250,.55)",weight:1.2,
+    dashArray:"7 8",lineCap:"round"});
+  outlineGroup=L.layerGroup(outlineLayers.concat([equator]));
   if(outlinesOn)outlineGroup.addTo(map);
   applyOutlineStyle();
 }
 function applyOutlineStyle(){
   if(!map||outlineLayers.length<4)return;
   var z=map.getZoom();
-  outlineLayers[0].setStyle({weight:z>=7?3.8:3.2});
-  outlineLayers[1].setStyle({weight:z>=7?1.8:1.5});
-  outlineLayers[2].setStyle({weight:z>=9?5:z>=7?4.8:4.6});
-  outlineLayers[3].setStyle({weight:z>=9?2.7:z>=7?2.6:2.4});
+  outlineLayers[0].setStyle({weight:z>=7?2.8:2.2});
+  outlineLayers[1].setStyle({weight:z>=7?1.4:1});
+  outlineLayers[2].setStyle({weight:z>=9?4:z>=7?3.6:3});
+  outlineLayers[3].setStyle({weight:z>=9?2:z>=7?1.8:1.4});
+  var detail=z>=8.5;
+  if(landLayers[0])landLayers[0].setStyle({fillOpacity:detail?0.15:0.3});
+  if(landLayers[1])landLayers[1].setStyle({fillOpacity:detail?0.5:0.85});
 }
 function setOutlines(on){
   outlinesOn=!!on;store("dw2-outlines",outlinesOn?"1":"0");
   buildLayerRow();
   if(map&&outlineGroup){
     if(outlinesOn)outlineGroup.addTo(map);else map.removeLayer(outlineGroup);
+    refreshMapLabels();
   }
 }
 
@@ -1314,14 +1395,14 @@ function buildLayerRow(){
   var row=$("#layerRow");
   row.innerHTML=LAYER_DEFS.map(function(l){
     return '<button type="button" class="pill'+(activeLayer===l.id?" on":"")+'" data-layer="'+l.id+'" aria-pressed="'+(activeLayer===l.id)+'">'+esc(t(l.key))+"</button>"}).join("")+
-    '<span class="spacer"></span><button type="button" class="pill'+(outlinesOn?" on":"")+
+    '<button type="button" class="pill'+(outlinesOn?" on":"")+
     '" data-outlines="1" aria-pressed="'+outlinesOn+'">'+esc(t("outlinesL"))+"</button>";
   if(!row._bound){row._bound=true;row.addEventListener("click",function(e){
     if(e.target.closest("[data-outlines]")){setOutlines(!outlinesOn);return}
     var b=e.target.closest("[data-layer]");if(b)setLayer(b.dataset.layer)});}
   paintLegend();
 }
-function presetLabel(id){if(id==="asia")return lang==="dv"?"🌏 އޭޝިއާ":"🌏 Asia";if(id==="maldives")return lang==="dv"?"🇲🇻 ދިވެހިރާއްޖެ":"🇲🇻 Maldives";return "📍 "+placeName()}
+function presetLabel(id){if(id==="asia")return lang==="dv"?"އޭޝިއާ":"Asia";if(id==="maldives")return lang==="dv"?"ދިވެހިރާއްޖެ":"Maldives";return placeName()}
 function buildPresetRow(){
   var el=$("#presetRow");if(!el)return;
   el.innerHTML=["asia","maldives","place"].map(function(id){
@@ -1336,18 +1417,18 @@ function setPreset(id,anim){
   else{loadGrid("local");map.setView([place.lat,place.lon],11,{animate:!!anim})}
   setTimeout(chooseGrid,anim?650:60);
 }
-/* Calm map palette (v2.1.7): dark, desaturated fields — deep blue/teal for
-   calm, sea-green/sage through the everyday range, muted amber only when
-   genuinely strong, brick red reserved for extremes. FIELD_ALPHA is the one
-   opacity used by BOTH the map field and its legend, so they match. */
-var FIELD_ALPHA={wind:0.5,temp:0.46,waves:0.52,rain:0.46,sat:0.85};
+/* Calm map palette (v2.1.8, after Ahmed's v8 app): very dark navy ocean,
+   flat slate-blue land, thin white wind streaks, and colour ONLY where the
+   weather is — rain as soft purple -> magenta -> pink -> orange blobs,
+   transparent where dry. Wind carries NO colour field at all. Temperature
+   and waves keep a quiet, low-alpha field because the field is the data. */
+var FIELD_ALPHA={windrain:0.8,rain:0.8,temp:0.34,waves:0.36,sat:0.72};
 var SCALES={
- wind:{min:0,max:50,unit:"km/h",ticks:["0","10","20","30","40","50+"],stops:[[0,[28,54,92]],[12,[24,92,104]],[22,[44,122,102]],[32,[112,138,88]],[42,[190,138,62]],[50,[172,74,58]]]},
- rain:{min:0,max:10,unit:"mm/h",ticks:["0","1","2.5","5","7.5","10+"],stops:[[0,[54,108,148]],[1,[56,130,126]],[2.5,[94,140,96]],[5,[188,140,66]],[10,[176,78,60]]]},
- temp:{min:24,max:34,unit:"°C",ticks:["24","26","28","30","32","34"],stops:[[24,[52,96,128]],[27,[52,124,116]],[29,[112,140,92]],[31,[196,142,70]],[34,[176,84,62]]]},
- tempAsia:{min:8,max:36,unit:"°C",ticks:["8","16","24","30","36"],stops:[[8,[44,72,110]],[16,[48,104,116]],[24,[64,128,104]],[30,[168,132,74]],[36,[176,84,62]]]},
- waves:{min:0,max:3,unit:"m",ticks:["0","0.75","1.5","2.25","3+"],stops:[[0,[26,84,102]],[1,[38,110,116]],[1.8,[96,136,96]],[2.5,[190,138,66]],[3,[176,78,60]]]},
- sat:{min:0,max:1,unit:"cloud-top °C ≈",ticks:["+20° warm","","−20°","","−50°","−80° storm tops"],stops:[[0,[120,134,148]],[0.5,[84,128,110]],[0.75,[188,144,78]],[1,[176,84,62]]]}
+ rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[72,52,160]],[0.5,[104,44,190]],[2,[150,48,198]],[5,[205,64,165]],[10,[238,105,92]],[20,[248,186,84]]]},
+ temp:{min:24,max:34,unit:"°C",ticks:["24","26","28","30","32","34"],stops:[[24,[38,72,104]],[27,[40,96,96]],[29,[84,112,84]],[31,[152,112,64]],[34,[148,72,58]]]},
+ tempAsia:{min:8,max:36,unit:"°C",ticks:["8","16","24","30","36"],stops:[[8,[34,56,88]],[16,[38,80,94]],[24,[52,102,88]],[30,[132,104,64]],[36,[148,72,58]]]},
+ waves:{min:0,max:3,unit:"m",ticks:["0","0.75","1.5","2.25","3+"],stops:[[0,[20,64,84]],[1,[30,86,96]],[1.8,[72,108,84]],[2.5,[148,108,60]],[3,[148,66,54]]]},
+ sat:{min:0,max:1,unit:"cloud-top °C ≈",ticks:["+20° warm","","−20°","","−50°","−80° storm tops"],stops:[[0,[96,110,126]],[0.5,[70,104,92]],[0.75,[152,118,70]],[1,[148,72,58]]]}
 };
 function scaleColor(sc,v,alpha){
   var st=sc.stops;
@@ -1357,24 +1438,46 @@ function scaleColor(sc,v,alpha){
     return "rgba("+c.join(",")+","+alpha+")"}}
   return "rgba("+st[st.length-1][1].join(",")+","+alpha+")";
 }
-/* Particles: soft pale white through the everyday range, warming to a pale
-   amber tint only once the wind is genuinely strong, pale rose at extremes.
-   No saturated colour, no glow — the field carries the speed colours. */
+/* Particles: thin soft-white streaks, alpha and length rising with speed.
+   A pale amber tint only once the wind is genuinely strong, pale rose at
+   extremes — red is reserved for truly dangerous wind, never everyday. */
 function particleColor(spd,alpha){
-  var c=[232,242,245],amber=[240,206,152],rose=[244,178,152];
-  var t=Math.max(0,Math.min(1,(spd-24)/26));
+  var c=[238,246,250],amber=[242,214,168],rose=[246,190,168];
+  var t=Math.max(0,Math.min(1,(spd-34)/24));
   c=c.map(function(a,j){return a+(amber[j]-a)*t});
-  var t2=Math.max(0,Math.min(1,(spd-42)/14));
+  var t2=Math.max(0,Math.min(1,(spd-52)/16));
   c=c.map(function(a,j){return Math.round(a+(rose[j]-a)*t2)});
-  return "rgba("+c.join(",")+","+(alpha==null?(0.62+0.22*t).toFixed(2):alpha)+")";
+  var a=alpha==null?Math.min(0.68,0.3+spd/110):alpha;
+  return "rgba("+c.join(",")+","+a.toFixed(2)+")";
 }
 function paintLegend(){
-  var sc=(activeLayer==="temp"&&GRIDKEY==="asia")?SCALES.tempAsia:SCALES[activeLayer];if(!sc)return;
+  var el=$("#mapLegend");if(!el)return;
+  if(activeLayer==="wind"){
+    el.innerHTML='<div class="ltitle">'+esc(t("legendWind"))+'</div>'+
+      [[16,"10 km/h"],[30,"25 km/h"],[46,"40+ km/h"]].map(function(r){
+        return '<div class="streakrow"><span class="streak" style="width:'+r[0]+'px"></span><span class="num">'+r[1]+"</span></div>"}).join("");
+    return;
+  }
+  var sc=hasRain()?SCALES.rain:(activeLayer==="temp"&&GRIDKEY==="asia")?SCALES.tempAsia:SCALES[activeLayer];
+  if(!sc){el.innerHTML="";return}
   var fa=FIELD_ALPHA[activeLayer]==null?0.5:FIELD_ALPHA[activeLayer];
-  var grad="linear-gradient(90deg,"+sc.stops.map(function(s){
-    return "rgba("+s[1].join(",")+","+fa+") "+Math.round((s[0]-sc.min)/(sc.max-sc.min)*100)+"%"}).join(",")+")";
-  $("#mapLegend").innerHTML='<span class="num">'+esc(sc.unit)+'</span><span class="legendwrap"><span class="grad" style="display:block;background:'+grad+'"></span>'+
-    '<span class="ticks">'+sc.ticks.map(function(x){return '<span class="num">'+esc(x)+"</span>"}).join("")+"</span></span>";
+  function pos(v){return hasRain()?Math.round(Math.sqrt(Math.max(0,v)/sc.max)*100)
+    :Math.round((v-sc.min)/(sc.max-sc.min)*100)}
+  if(hasRain()&&libreState==="ok"){
+    /* LibreWXR Windy scheme hue-rotated: violet -> blue -> teal -> yellow -> orange */
+    el.innerHTML='<div class="ltitle num">'+esc(t("legendRain"))+'</div>'+
+      '<span class="grad" style="background:linear-gradient(90deg,rgba(124,84,200,0) 0%,rgba(124,84,200,.85) 18%,rgba(72,110,205,.88) 42%,rgba(52,168,150,.9) 64%,rgba(232,196,84,.92) 84%,rgba(240,128,72,.95) 100%)"></span>'+
+      '<span class="ticks">'+sc.ticks.map(function(x){return '<span class="num">'+esc(x)+"</span>"}).join("")+"</span>"+
+      '<div class="lsub">'+esc(t("legendObserved"))+(activeLayer==="windrain"?" · "+esc(t("legendWindSub")):"")+"</div>";
+    return;
+  }
+  var stops=sc.stops.map(function(s){
+    return "rgba("+s[1].join(",")+","+fa+") "+pos(s[0])+"%"}).join(",");
+  if(hasRain())stops="rgba(72,52,160,0) 0%,"+stops;
+  var title=hasRain()?t("legendRain"):sc.unit;
+  el.innerHTML='<div class="ltitle num">'+esc(title)+'</div><span class="grad" style="background:linear-gradient(90deg,'+stops+')"></span>'+
+    '<span class="ticks">'+sc.ticks.map(function(x){return '<span class="num">'+esc(x)+"</span>"}).join("")+"</span>"+
+    (hasRain()?'<div class="lsub">'+esc(t("legendModel"))+(activeLayer==="windrain"?" · "+esc(t("legendWindSub")):"")+"</div>":"");
 }
 function initMap(){
   if(mapReady||typeof L==="undefined"){
@@ -1386,13 +1489,17 @@ function initMap(){
     maxBounds:[[-20,52],[44,122]],maxBoundsViscosity:0.6});
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
+  map.createPane("landPane");map.getPane("landPane").style.zIndex=300;map.getPane("landPane").style.pointerEvents="none";
   map.createPane("satPane");map.getPane("satPane").style.zIndex=405;map.getPane("satPane").style.pointerEvents="none";
   map.createPane("wxPane");map.getPane("wxPane").style.zIndex=410;map.getPane("wxPane").style.pointerEvents="none";
   map.createPane("outlinePane");map.getPane("outlinePane").style.zIndex=420;map.getPane("outlinePane").style.pointerEvents="none";
+  map.createPane("cyclonePane");map.getPane("cyclonePane").style.zIndex=425;map.getPane("cyclonePane").style.pointerEvents="none";
   map.createPane("labelPane");map.getPane("labelPane").style.zIndex=430;map.getPane("labelPane").style.pointerEvents="none";
-  /* ONE label system: no-labels basemap, our own tiered labels only */
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom:17,maxNativeZoom:18,attribution:"Esri, Maxar, Earthstar Geographics · Outlines © Natural Earth"}).addTo(map);
+  /* Esri dark-grey base tinted navy by CSS filter: very dark navy ocean,
+     flat slate-blue land, no labels — our own tiered labels only. A soft
+     Natural Earth land fill (closed rings only) lifts the slate tone. */
+  baseTile=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:17,maxNativeZoom:16,attribution:"Esri · Land/outlines © Natural Earth"}).addTo(map);
   buildOutlines(); /* country/coast outlines ABOVE every weather layer */
   fitAsia(false); /* Asia region is the opening view, visible immediately */
   fieldCv=document.createElement("canvas");fieldCv.className="wxcanvas";
@@ -1401,11 +1508,12 @@ function initMap(){
   map.on("move zoom resize",function(){sizeCanvases();drawField();clearParticles()});
   map.on("zoomend moveend",function(){refreshMapLabels();chooseGrid();applyOutlineStyle()});
   map.on("dragstart",function(){if(activePreset){activePreset=null;buildPresetRow()}});
-  map.on("mousemove",mapReadout);
+  /* tap/click only for values: hover used to move the readout away from
+     the tap marker, so coordinates and marker disagreed */
   /* tap-for-values via the container itself — Leaflet click can be swallowed
      when dragging is disabled (locked state); this cannot */
   map.getContainer().addEventListener("click",function(e){
-    if(e.target.closest&&e.target.closest(".mapctl,#mapGuard,#mapReadout,.leaflet-control"))return;
+    if(e.target.closest&&e.target.closest(".mapctl,#mapGuard,#mapReadout,#mapLegend,#layerRow,#modelRow,.leaflet-control"))return;
     if(!mapActive)setMapActive(true);
     mapReadout({latlng:map.mouseEventToLatLng(e),type:"click",originalEvent:e});
   });
@@ -1428,11 +1536,11 @@ function initMap(){
     if(!mapActive){setMapActive(true);map.zoomIn(1)}
   });
   sizeCanvases();
-  refreshMapLabels();setLayer(activeLayer);
+  refreshMapLabels();setLayer(activeLayer);drawCyclones();drawLows();
   /* desktop (fine pointer): unlocked from the start, wheel zooms like Windy.
      touch devices: locked for page scroll, one tap on the pill or map unlocks */
   if(window.matchMedia&&matchMedia("(pointer:fine)").matches)setMapActive(true);
-  if(!lowData){loadGrid("asia");loadSatellite();loadRadar()}
+  if(!lowData){loadGrid("asia");loadSatellite();loadLibre()}
 }
 function updateRefLabels(){} /* basemap has no labels; custom labels only */
 function fitAsia(anim){
@@ -1489,8 +1597,8 @@ function chooseGrid(){
 function gridChunkUrl(pts){
   var lats=pts.map(function(p){return p[0]}).join(","),lons=pts.map(function(p){return p[1]}).join(",");
   return "https://api.open-meteo.com/v1/forecast?latitude="+lats+"&longitude="+lons+
-     "&current=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation"+
-     "&hourly=precipitation&forecast_hours=14&timezone=Indian%2FMaldives";
+     "&current=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation,pressure_msl"+
+     "&hourly=precipitation,pressure_msl&forecast_hours=14&timezone=Indian%2FMaldives&models="+gridModel.api;
 }
 function marineChunkUrl(pts){
   var lats=pts.map(function(p){return p[0]}).join(","),lons=pts.map(function(p){return p[1]}).join(",");
@@ -1517,7 +1625,7 @@ function blankGrid(key,def){
   var frames=[];for(var f=0;f<13;f++)frames.push(rows(null));
   return{key:key,lats:def.lats.slice(),lons:def.lons.slice(),at:0,times:[],hourIdx:0,
     windSpd:rows(null),windDir:rows(null),temp:rows(null),rainNow:rows(null),
-    rainFrames:frames,waves:null,waveDir:null,partial:false,stale:false};
+    rainFrames:frames,pressure:rows(null),pressureFrames:frames.map(function(){return rows(null)}),waves:null,waveDir:null,partial:false,stale:false};
 }
 function inpaint(g){
   /* fill missing cells from neighbours so a partial grid still draws a
@@ -1548,7 +1656,8 @@ function finalizeGrid(d){
       else{var r=dir*Math.PI/180;d.windU[i].push(-spd*Math.sin(r));d.windV[i].push(-spd*Math.cos(r))}
     }}
   inpaint(d.windU);inpaint(d.windV);inpaint(d.temp);
-  d.rainFrames.forEach(inpaint);
+  d.rainFrames.forEach(inpaint);if(d.pressure)inpaint(d.pressure);
+  (d.pressureFrames||[]).forEach(inpaint);
   for(i=0;i<NLAT;i++)for(j=0;j<NLON;j++){
     if(d.windU[i][j]!=null&&d.windV[i][j]!=null){
       d.windSpd[i][j]=Math.hypot(d.windU[i][j],d.windV[i][j]);
@@ -1564,31 +1673,49 @@ function cloneGrid(d){
   function cp(g){return g?g.map(function(r){return r.slice()}):null}
   return{key:d.key,lats:d.lats.slice(),lons:d.lons.slice(),at:d.at,times:d.times.slice(),
     hourIdx:d.hourIdx,windSpd:cp(d.windSpd),windDir:cp(d.windDir),temp:cp(d.temp),
-    rainNow:cp(d.rainNow),rainFrames:d.rainFrames.map(cp),waves:cp(d.waves),
+    rainNow:cp(d.rainNow),rainFrames:d.rainFrames.map(cp),pressure:cp(d.pressure),pressureFrames:(d.pressureFrames||[]).map(cp),waves:cp(d.waves),
     waveDir:cp(d.waveDir),partial:d.partial,stale:d.stale};
 }
 function gridCacheSave(key,d){
   try{
     function rd(g,dec){return g?g.map(function(r){return r.map(function(v){
       return v==null?null:Math.round(v*Math.pow(10,dec))/Math.pow(10,dec)})}):null}
-    store("dw2-grid-"+key,JSON.stringify({at:d.at,lats:d.lats,lons:d.lons,times:d.times,
+    store("dw2-grid-"+key+"-"+gridModel.id,JSON.stringify({at:d.at,lats:d.lats,lons:d.lons,times:d.times,
       hourIdx:d.hourIdx,windSpd:rd(d.windSpd,1),windDir:rd(d.windDir,0),temp:rd(d.temp,1),
-      rainFrames:d.rainFrames.map(function(f){return rd(f,2)}),
+      rainFrames:d.rainFrames.map(function(f){return rd(f,2)}),pressure:rd(d.pressure,1),pressureFrames:(d.pressureFrames||[]).map(function(f){return rd(f,1)}),
       waves:rd(d.waves,2),waveDir:rd(d.waveDir,0),wavesAt:d.wavesAt||null}));
   }catch(e){}
 }
+function normalizeGridTime(d){
+  /* frame 0 must be the current hour: a cached grid's frames shift left
+     by the hours elapsed since its first frame time (Maldives time) */
+  if(!d.times||!d.times.length)return d;
+  var t0=new Date(String(d.times[0]).replace(" ","T")+"+05:00").getTime();
+  if(!isFinite(t0))return d;
+  var shift=Math.floor((Date.now()-t0)/3600e3);
+  if(shift>0){
+    d.rainFrames=d.rainFrames.slice(shift);
+    while(d.rainFrames.length<13)d.rainFrames.push(d.rainFrames[d.rainFrames.length-1]);
+    if(d.pressureFrames&&d.pressureFrames.length){
+      d.pressureFrames=d.pressureFrames.slice(shift);
+      while(d.pressureFrames.length<13)d.pressureFrames.push(d.pressureFrames[d.pressureFrames.length-1]);}
+    d.times=d.times.slice(shift);
+  }
+  d.hourIdx=0;return d;
+}
 function gridCacheLoad(key){
   try{
-    var c=JSON.parse(store("dw2-grid-"+key)||"null");
+    var c=JSON.parse(store("dw2-grid-"+key+"-"+gridModel.id)||"null");
     if(!c||!c.windSpd||Date.now()-c.at>12*3600e3)return null;
     var d=blankGrid(key,{lats:c.lats,lons:c.lons});
     d.at=c.at;d.times=c.times||[];d.hourIdx=c.hourIdx||0;
     d.windSpd=c.windSpd;d.windDir=c.windDir;d.temp=c.temp;
     if(c.rainFrames&&c.rainFrames.length)d.rainFrames=c.rainFrames;
+    d.pressure=c.pressure||d.pressure;d.pressureFrames=c.pressureFrames||d.pressureFrames;
     d.waves=c.waves;d.waveDir=c.waveDir;
     d.wavesAt=c.wavesAt||(c.waves?c.at:null); /* legacy cache: waves as old as grid */
     d.stale=true;
-    return finalizeGrid(d);
+    return normalizeGridTime(finalizeGrid(d));
   }catch(e){return null}
 }
 function fetchGridData(key,def,onProgress){
@@ -1602,10 +1729,13 @@ function fetchGridData(key,def,onProgress){
       work.windDir[row][col]=p.current.wind_direction_10m;
       work.temp[row][col]=p.current.temperature_2m;
       work.rainNow[row][col]=p.current.precipitation;
+      work.pressure[row][col]=p.current.pressure_msl;
       if(!work.times.length&&p.hourly&&p.hourly.time)work.times=p.hourly.time;
       for(var f=0;f<13;f++)
         work.rainFrames[f][row][col]=p.hourly&&p.hourly.precipitation?
           p.hourly.precipitation[Math.min(f,p.hourly.precipitation.length-1)]:null;
+        work.pressureFrames[f][row][col]=p.hourly&&p.hourly.pressure_msl?
+          p.hourly.pressure_msl[Math.min(f,p.hourly.pressure_msl.length-1)]:null;
     });
     if(onProgress)onProgress(finalizeGrid(cloneGrid(work)),1,1);
     return{work:work,got:1,failed:0};
@@ -1615,7 +1745,7 @@ function loadGrid(key,force){
   var slot=GRIDS[key];if(!slot||slot.state==="loading")return;
   if(!slot.data){
     var cached=gridCacheLoad(key);
-    if(cached){slot.data=cached;chooseGrid();drawField();refreshMapLabels();updateTimeline();startParticles()}
+    if(cached){slot.data=cached;chooseGrid();drawField();refreshMapLabels();updateTimeline();startParticles();refreshEarlyLows()}
   }
   if(!force&&gridFresh(slot.data)){slot.state="ok";paintMapStatus();
     if(activeLayer==="waves")loadMarine(key);return}
@@ -1633,7 +1763,7 @@ function loadGrid(key,force){
     slot.data=d;slot.state="ok";slot.err=null;slot.lastFail=0;
     gridCacheSave(key,d);
     syncGridToHero();chooseGrid();drawField();refreshMapLabels();
-    updateTimeline();paintMapStatus();startParticles();
+    updateTimeline();paintMapStatus();startParticles();refreshEarlyLows();
     if(activeLayer==="waves"||slot.marineQueued){slot.marineQueued=false;loadMarine(key)}
   }
   fetchGridData(key,def,null).then(function(res){
@@ -1769,56 +1899,81 @@ function showSatFrame(i){
     if(activeLayer==="sat"){if(!map.hasLayer(l))l.addTo(map);l.setOpacity(j===i?FIELD_ALPHA.sat:0)}
     else if(map.hasLayer(l))map.removeLayer(l)});
 }
-/* ----- radar overlay (RainViewer) ----- */
-function loadRadar(){
-  if(radarState==="loading")return;
-  radarState="loading";
-  jget("https://api.rainviewer.com/public/weather-maps.json",15000).then(function(d){
-    var fr=d.radar&&d.radar.past&&d.radar.past[d.radar.past.length-1];
-    if(!fr){radarState="fail";return}
-    if(radarLayer&&map.hasLayer(radarLayer))map.removeLayer(radarLayer);
-    radarLayer=L.tileLayer(d.host+fr.path+"/256/{z}/{x}/{y}/2/1_1.png",
-      {pane:"wxPane",maxNativeZoom:7,maxZoom:17,opacity:0.6,className:"radar-tiles"});
-    radarState="ok";
-    if(activeLayer==="rain"&&map&&!map.hasLayer(radarLayer))radarLayer.addTo(map);
-  }).catch(function(){radarState="fail"});
+/* ----- observed rain: LibreWXR (NOAA RRQPE global precip + ECMWF fill,
+   CC-BY-4.0, no key) — unlike RainViewer it actually covers the Maldives
+   (verified 2026-12-17: ~12% non-transparent pixels over Maldives tiles).
+   Windy colour scheme, hue-rotated toward the v8 purple ramp. Open-Meteo
+   model purple blobs are the labelled fallback when it is unreachable. */
+function libreDefaultIdx(){
+  var idx=0;libreFrames.forEach(function(f,i){if(f.kind==="past")idx=i});return idx;
+}
+function loadLibre(){
+  if(libreState==="loading")return;
+  if(libreState==="fail"&&Date.now()-libreLastFail<300e3)return;
+  libreState="loading";paintMapStatus();
+  jget("https://api.librewxr.net/public/weather-maps.json",15000).then(function(d){
+    var past=(d.radar&&d.radar.past)||[],nowc=(d.radar&&d.radar.nowcast)||[];
+    if(!past.length)throw new Error("no rain frames");
+    libreFrames=past.map(function(f){return{time:f.time*1000,path:f.path,kind:"past"}})
+      .concat(nowc.map(function(f){return{time:f.time*1000,path:f.path,kind:"nowcast"}}));
+    libreLayers.forEach(function(l){if(map&&map.hasLayer(l))map.removeLayer(l)});
+    libreLayers=libreFrames.map(function(f){
+      return L.tileLayer((d.host||"https://api.librewxr.net")+f.path+"/256/{z}/{x}/{y}/14/1_1.png",
+        {pane:"wxPane",maxNativeZoom:7,maxZoom:17,opacity:0.82,className:"libre-tiles",
+         attribution:"Rain: LibreWXR (NOAA RRQPE/ECMWF) CC-BY-4.0"});
+    });
+    libreState="ok";
+    if(hasRain()){frameIdx=libreDefaultIdx();showLibreFrame(frameIdx)}
+    drawField();updateTimeline();paintLegend();paintMapStatus();
+  }).catch(function(){
+    libreState="fail";libreLastFail=Date.now();
+    if(hasRain()){frameIdx=0;drawField();updateTimeline();paintLegend()}
+    paintMapStatus();
+  });
+}
+function showLibreFrame(i){
+  libreLayers.forEach(function(l,j){
+    if(hasRain()&&j===i){if(map&&!map.hasLayer(l))l.addTo(map)}
+    else if(map&&map.hasLayer(l))map.removeLayer(l)});
 }
 /* ----- field rendering (smooth colour fields) ----- */
 function currentField(){
   if(!GRID)return null;
-  if(activeLayer==="wind")return{g:GRID.windSpd,sc:SCALES.wind,alpha:FIELD_ALPHA.wind};
   if(activeLayer==="temp")return{g:GRID.temp,sc:GRIDKEY==="asia"?SCALES.tempAsia:SCALES.temp,alpha:FIELD_ALPHA.temp};
   if(activeLayer==="waves")return{g:GRID.waves,sc:SCALES.waves,alpha:FIELD_ALPHA.waves};
-  if(activeLayer==="rain")return{g:GRID.rainFrames[Math.min(frameIdx,12)],sc:SCALES.rain,alpha:FIELD_ALPHA.rain,rain:true};
+  if(hasRain())return{g:GRID.rainFrames[Math.min(frameIdx,12)],sc:SCALES.rain,alpha:FIELD_ALPHA.rain,rain:true};
   return null;
 }
 function drawField(){
   if(!map||!fieldCv)return;
   var ctx=fieldCv.getContext("2d"),sz=map.getSize();
   ctx.clearRect(0,0,sz.x,sz.y);
-  var f=currentField();if(!f||!f.g)return;
+  if(hasRain()&&libreState==="ok"){ /* observed tiles carry the rain */
+    if(hasWind()&&lowData&&GRID)drawWindArrows(ctx);return}
+  var f=currentField();
+  if(!f||!f.g){if(hasWind()&&lowData&&GRID)drawWindArrows(ctx);return}
   var NLAT=GRID.lats.length,NLON=GRID.lons.length;
   var off=document.createElement("canvas");off.width=NLON;off.height=NLAT;
   var octx=off.getContext("2d"),img=octx.createImageData(NLON,NLAT);
   for(var i=0;i<NLAT;i++)for(var j=0;j<NLON;j++){
     var v=f.g[NLAT-1-i][j],k=(i*NLON+j)*4;
-    if(v==null||(f.rain&&v<0.05)){img.data[k+3]=0;continue}
+    if(v==null||(f.rain&&v<0.08)){img.data[k+3]=0;continue}
     var col=scaleColor(f.sc,v,1).match(/[\d.]+/g);
     img.data[k]=+col[0];img.data[k+1]=+col[1];img.data[k+2]=+col[2];
-    img.data[k+3]=Math.round(255*f.alpha*(f.rain?Math.min(1,0.35+v/3):1));
+    img.data[k+3]=Math.round(255*f.alpha*(f.rain?Math.min(1,0.38+Math.sqrt(v)/2.4):1));
   }
   octx.putImageData(img,0,0);
   var hLa=(GRID.lats[1]-GRID.lats[0])/2,hLo=(GRID.lons[1]-GRID.lons[0])/2;
   var nw=map.latLngToContainerPoint([GRID.lats[NLAT-1]+hLa,GRID.lons[0]-hLo]);
   var se=map.latLngToContainerPoint([GRID.lats[0]-hLa,GRID.lons[NLON-1]+hLo]);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-  try{ctx.filter="blur("+(f.rain?16:12)+"px)"}catch(e){}
-  /* full-bleed: stretch edge pixels to the viewport so no rectangle border shows.
-     Waves skip the stretch — ocean colour must not bleed over land; the grid
-     already covers the whole frame, so land simply stays uncoloured. */
+  try{ctx.filter="blur("+(f.rain?20:12)+"px)"}catch(e){}
+  /* full-bleed stretch only for temperature (a true everywhere field).
+     Rain/waves never stretch: colour stays where the weather is, the dark
+     base stays dominant, and the edge fade below hides the grid border. */
   var OW=off.width,OH=off.height,cw=se.x-nw.x,ch=se.y-nw.y;
   ctx.drawImage(off,nw.x,nw.y,cw,ch);
-  if(activeLayer!=="waves"){
+  if(activeLayer==="temp"){
   if(nw.x>0)ctx.drawImage(off,0,0,1,OH,0,nw.y,nw.x,ch);
   if(se.x<sz.x)ctx.drawImage(off,OW-1,0,1,OH,se.x,nw.y,sz.x-se.x,ch);
   if(nw.y>0)ctx.drawImage(off,0,0,OW,1,nw.x,0,cw,nw.y);
@@ -1829,7 +1984,7 @@ function drawField(){
   if(se.x<sz.x&&se.y<sz.y)ctx.drawImage(off,OW-1,OH-1,1,1,se.x,se.y,sz.x-se.x,sz.y-se.y);
   }
   try{ctx.filter="none"}catch(e){}
-  if(activeLayer==="rain"||activeLayer==="waves"){
+  if(hasRain()||activeLayer==="waves"){
     ctx.globalCompositeOperation="destination-out";
     var ew=34,grad;
     grad=ctx.createLinearGradient(0,0,ew,0);grad.addColorStop(0,"rgba(0,0,0,1)");grad.addColorStop(1,"rgba(0,0,0,0)");
@@ -1843,11 +1998,11 @@ function drawField(){
     ctx.globalCompositeOperation="source-over";
   }
   if(activeLayer==="waves"&&GRID.waveDir)drawWaveArrows(ctx);
-  if(activeLayer==="wind"&&lowData)drawWindArrows(ctx);
+  if(hasWind()&&lowData)drawWindArrows(ctx);
 }
 function drawArrow(ctx,x,y,ang,len,col){
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);
-  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.lineCap="round";
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.6;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(-len/2,0);ctx.lineTo(len/2,0);ctx.stroke();
   ctx.beginPath();ctx.moveTo(len/2,0);ctx.lineTo(len/2-6,-4);ctx.lineTo(len/2-6,4);ctx.closePath();ctx.fill();
   ctx.restore();
@@ -1856,7 +2011,7 @@ function drawWindArrows(ctx){
   GRID.lats.forEach(function(la){GRID.lons.forEach(function(lo){
     var w=windAt(la,lo);if(!w)return;
     var p=map.latLngToContainerPoint([la,lo]);
-    drawArrow(ctx,p.x,p.y,Math.atan2(-w.v,w.u),10+w.spd*0.7,particleColor(w.spd,0.92));
+    drawArrow(ctx,p.x,p.y,Math.atan2(-w.v,w.u),10+w.spd*0.7,particleColor(w.spd,0.85));
   })});
 }
 function drawWaveArrows(ctx){
@@ -1872,79 +2027,97 @@ function clearParticles(){
   if(partCv){var sz=map?map.getSize():{x:0,y:0};partCv.getContext("2d").clearRect(0,0,sz.x,sz.y)}
 }
 function spawnParticle(sz){
-  return{x:Math.random()*sz.x,y:Math.random()*sz.y,age:Math.random()*60,life:90+Math.random()*110};
+  return{x:Math.random()*sz.x,y:Math.random()*sz.y,age:Math.random()*90,life:130+Math.random()*150};
 }
 function particleStep(ts){
   partRaf=null;
-  if(activeLayer!=="wind"||!mapVisible||document.hidden||lowData||!GRID)return;
+  if(!hasWind()||!mapVisible||document.hidden||lowData||!GRID)return;
   if(ts-lastPartT<33){partRaf=requestAnimationFrame(particleStep);return}
   var dt=Math.min(0.05,(ts-lastPartT)/1000||0.033);lastPartT=ts;
   var sz=map.getSize(),ctx=partCv.getContext("2d");
-  var target=Math.min(1500,Math.max(650,Math.round(sz.x*sz.y/520)));
+  var target=Math.min(900,Math.max(420,Math.round(sz.x*sz.y/950)));
   while(particles.length<target)particles.push(spawnParticle(sz));
   ctx.globalCompositeOperation="destination-out";
-  ctx.fillStyle="rgba(0,0,0,0.09)";ctx.fillRect(0,0,sz.x,sz.y);
+  ctx.fillStyle="rgba(0,0,0,0.075)";ctx.fillRect(0,0,sz.x,sz.y);
   ctx.globalCompositeOperation="source-over";ctx.lineCap="round";
   var zf=Math.min(2.2,Math.max(0.65,Math.pow(2,map.getZoom()-6.5))); /* floor: Asia streaks readable; cap: street zoom sane */
   particles.forEach(function(p,i){
     var ll=map.containerPointToLatLng([p.x,p.y]),w=windAt(ll.lat,ll.lng);
     p.age++;
     if(!w||p.age>p.life||p.x<-10||p.y<-10||p.x>sz.x+10||p.y>sz.y+10){particles[i]=spawnParticle(sz);return}
-    var vx=w.u*9*zf,vy=-w.v*9*zf;
+    var vx=w.u*7*zf,vy=-w.v*7*zf;
     var nx=p.x+vx*dt,ny=p.y+vy*dt;
-    var tail=0.08+Math.min(0.13,w.spd*0.0035);
+    var tail=0.1+Math.min(0.17,w.spd*0.0045);
     var tlen=Math.hypot(vx*tail,vy*tail);
-    if(tlen>0&&tlen<11)tail*=11/tlen; /* every streak at least ~11px, any zoom */
+    if(tlen>0&&tlen<15)tail*=15/tlen; /* every streak at least ~15px, any zoom */
     ctx.strokeStyle=particleColor(w.spd);ctx.shadowBlur=0;
-    ctx.lineWidth=w.spd>34?1.9:1.45;
+    ctx.lineWidth=w.spd>38?1.35:1.05;
     ctx.beginPath();ctx.moveTo(p.x-vx*tail,p.y-vy*tail);ctx.lineTo(nx,ny);ctx.stroke();
     p.x=nx;p.y=ny;
   });
   partRaf=requestAnimationFrame(particleStep);
 }
 function startParticles(){
-  if(partRaf||activeLayer!=="wind"||lowData)return;
+  if(partRaf||!hasWind()||lowData)return;
   lastPartT=0;partRaf=requestAnimationFrame(particleStep);
 }
 function stopParticles(){if(partRaf)cancelAnimationFrame(partRaf);partRaf=null;clearParticles()}
 /* ----- layers, timeline, status ----- */
-function frameCount(){return activeLayer==="sat"?satFrames.length:activeLayer==="rain"?13:0}
+function frameCount(){return activeLayer==="sat"?satFrames.length:hasRain()?(libreState==="ok"?libreFrames.length:13):0}
 function setLayer(id){
   if(!map)initMap();
   activeLayer=id;buildLayerRow();stopFramePlay();
-  frameIdx=activeLayer==="sat"?Math.max(0,satFrames.length-1):0;
-  if(!map){paintMapStatus();return}
+  frameIdx=activeLayer==="sat"?Math.max(0,satFrames.length-1):(hasRain()&&libreState==="ok"?libreDefaultIdx():0);
+  if(!map){paintMapStatus();updateTimeline();return}
   showSatFrame(frameIdx);
-  if(radarLayer){if(id==="rain"){if(!map.hasLayer(radarLayer))radarLayer.addTo(map)}
-    else if(map.hasLayer(radarLayer))map.removeLayer(radarLayer)}
-  if(id==="wind"){loadGrid(desiredGridKey());startParticles()}else stopParticles();
+  showLibreFrame(frameIdx);
+  if(hasWind()){loadGrid(desiredGridKey());startParticles()}else stopParticles();
   if(id==="waves")loadMarine(desiredGridKey());
   if(id==="sat"&&(satState==="fail"||satState==="idle")){satState="idle";loadSatellite()}
-  if(id==="rain"&&(radarState==="fail"||radarState==="idle"))loadRadar();
+  if(hasRain()&&libreState!=="ok")loadLibre();
   drawField();updateTimeline();paintMapStatus();
-  if((id==="sat"||id==="rain")&&!lowData)startFramePlay();
+  /* satellite animates on open; rain views open on Now and stay calm
+     until the user presses play */
+  if(id==="sat"&&!lowData)startFramePlay();
+}
+function fmtFrame(d){
+  try{return new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",
+    hour:"numeric",hour12:true,timeZone:"Indian/Maldives"}).format(d).replace(",","")}
+  catch(e){return fmtDay(d)+" "+fmtTime(d)}
 }
 function updateTimeline(){
+  /* the timeline bar is always there (v8 look); layers without forecast
+     frames show Now with the scrubber parked and disabled */
   var n=frameCount(),tl=$("#mapTimeline");
-  tl.className="timeline"+(n>1?" show":"");
-  var sc=$("#mapScrub");sc.max=Math.max(0,n-1);sc.value=frameIdx;
+  tl.className="timeline show";
+  var sc=$("#mapScrub");sc.max=Math.max(0,n-1);sc.value=frameIdx;sc.disabled=n<=1;
+  $("#mapPlay").disabled=n<=1;
   paintFrameTime();
 }
 function paintFrameTime(){
   var el=$("#mapFrameTime");
   if(activeLayer==="sat"&&satFrames[frameIdx]){
     var age=Math.max(0,Math.round((Date.now()-satFrames[frameIdx].getTime())/60000));
-    el.textContent=fmtDay(satFrames[frameIdx])+" "+fmtTime(satFrames[frameIdx])+" · "+age+" "+t("agoMin");
-  }else if(activeLayer==="rain"&&GRID){
-    var ft=new Date(GRID.times[Math.min(GRID.hourIdx+frameIdx,GRID.times.length-1)]);el.textContent=(frameIdx===0?t("nowWord")+" · ":"+"+frameIdx+"h · ")+fmtDay(ft)+" "+fmtTime(ft);
-  }else el.textContent="";
+    el.innerHTML=esc(fmtFrame(satFrames[frameIdx]))+" · "+age+" "+esc(t("agoMin"));
+  }else if(hasRain()&&libreState==="ok"&&libreFrames[frameIdx]){
+    var lf=libreFrames[frameIdx],mins=Math.round((lf.time-Date.now())/60000);
+    var tag=frameIdx===libreDefaultIdx()?"<b>"+esc(t("nowWord"))+"</b> "
+      :"<b>"+(mins>0?"+"+mins:mins)+"m</b> ";
+    el.innerHTML=tag+esc(fmtFrame(new Date(lf.time)));
+  }else if(hasRain()&&GRID&&GRID.times){
+    var ft=new Date(GRID.times[Math.min(GRID.hourIdx+frameIdx,GRID.times.length-1)]);
+    el.innerHTML=(frameIdx===0?"<b>"+esc(t("nowWord"))+"</b> ":"<b>+"+frameIdx+"h</b> ")+esc(fmtFrame(ft));
+  }else{
+    el.innerHTML="<b>"+esc(t("nowWord"))+"</b> "+esc(fmtFrame(new Date()));
+  }
 }
 function applyFrame(){
   if(activeLayer==="sat")showSatFrame(frameIdx);
-  if(activeLayer==="rain")drawField();
+  if(hasRain()){if(libreState==="ok")showLibreFrame(frameIdx);else drawField()}
   $("#mapScrub").value=frameIdx;paintFrameTime();
 }
 function startFramePlay(){
+  if(frameCount()<=1)return;
   stopFramePlay();framePlaying=true;$("#mapPlay").textContent="⏸";
   frameTimer=setInterval(function(){
     if(document.hidden||!mapVisible)return;
@@ -1961,7 +2134,7 @@ function layerFailed(){
     var slot=GRIDS[desiredGridKey()];
     return slot.marineState==="fail"&&!(GRID&&GRID.waves);
   }
-  if(activeLayer==="rain")return !GRID&&radarState!=="ok"&&GRIDS[desiredGridKey()].state==="fail";
+  if(hasRain())return libreState!=="ok"&&!GRID&&GRIDS[desiredGridKey()].state==="fail";
   return !GRID&&GRIDS[desiredGridKey()].state==="fail";
 }
 function paintMapStatus(forceFail){
@@ -1981,11 +2154,12 @@ function paintMapStatus(forceFail){
     var r=$("#mapRetry");if(r)r.onclick=function(){
       if(activeLayer==="sat"){satState="idle";loadSatellite()}
       else if(activeLayer==="waves"){slot.marineState="idle";loadMarine(desiredGridKey(),true)}
-      else{var k=desiredGridKey();GRIDS[k].state="idle";loadGrid(k,true);loadRadar()}
+      else{var k=desiredGridKey();GRIDS[k].state="idle";loadGrid(k,true);libreLastFail=0;loadLibre()}
       paintMapStatus()};
     return;
   }
-  var src={wind:"srcWind",sat:"srcSat",rain:"srcRain",temp:"srcTemp",waves:"srcWaves"}[activeLayer];
+  var src={windrain:libreState==="ok"?"srcWindRain":"srcWindRainModel",wind:"srcWind",sat:"srcSat",
+    rain:libreState==="ok"?"srcRain":"srcRainModel",temp:"srcTemp",waves:"srcWaves"}[activeLayer];
   var when="";
   if(activeLayer!=="sat"&&GRID&&GRID.at){
     when=" · "+fmtTime(new Date(GRID.at))+" ("+esc(t("mvt"))+")";
@@ -1996,12 +2170,12 @@ function paintMapStatus(forceFail){
   var diag=activeLayer==="waves"?slot.marineErr:slot.err;
   if(diag&&GRID)when+=' · ⚠ <span class="num">'+esc(diag)+"</span>";
   var view=activePreset?esc(presetLabel(activePreset))+" · ":"";
-  el.innerHTML="● "+view+esc(t(src))+when+" · "+esc(t("tapHint"));
+  el.innerHTML="● "+view+esc(t(src))+(activeLayer!=="sat"&&activeLayer!=="waves"?" · "+gridModel.label:"")+when+" · "+esc(t("tapHint"));
 }
 var tapSeq=0;
 function mapReadout(e){
   if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&
-     e.originalEvent.target.closest(".mapctl,#mapGuard,#mapReadout,#mapAttr,.leaflet-control"))return;
+     e.originalEvent.target.closest(".mapctl,#mapGuard,#mapReadout,#mapLegend,#layerRow,#modelRow,.leaflet-control"))return;
   if(!e.latlng)return;
   var lat=e.latlng.lat,lon=e.latlng.lng,g=bestGridFor(lat,lon);
   if(e.type==="click"&&map){
@@ -2051,6 +2225,9 @@ function mapReadout(e){
    User's rule: no island clutter zoomed out; full set at max zoom. ----- */
 /* [name, dv, lat, lon, kind, minZoom, maxZoom] */
 var REGIONAL=[
+["Arabian Sea","އަރަބި ކަނޑު",15.5,61.5,"sea",3,6.3],
+["Indian Ocean","ހިންދު ކަނޑު",-5.5,79,"sea",3,6.3],
+["Bay of Bengal","ބޭ އޮފް ބެންގަލް",15,90.5,"sea",3.8,6.3],
 ["Maldives","ދިވެހިރާއްޖެ",1.1,73.35,"country",3,6.3],
 ["India","އިންޑިޔާ",22.5,79,"country",3,6],["Sri Lanka","ސްރީލަންކާ",8.6,80.9,"country",3,6],
 ["Pakistan","ޕާކިސްތާން",29.8,69.5,"country",3,6],["Myanmar","މިއަންމާރު",21.9,95.9,"country",3,6],
@@ -2095,10 +2272,25 @@ function refreshMapLabels(){
     var name=lang==="dv"?r[1]:r[0];
     if(!tryPlace(r[2],r[3],name,r[4]==="city"?30:0))return;
     var tp=r[4]==="city"?tempAt(r[2],r[3]):null;
-    var icon=L.divIcon({className:"region-label "+r[4],iconSize:[150,32],iconAnchor:[75,16],
-      html:esc(name)+(tp!=null?' <span class="tp num">'+num(tp,0)+"°</span>":"")});
+    var inner=esc(name)+(tp!=null?' <span class="tp num">'+num(tp,0)+"°</span>":"");
+    if(r[4]==="country")inner='<span class="pillbg">'+inner+"</span>";
+    var icon=L.divIcon({className:"region-label "+r[4],iconSize:[190,32],iconAnchor:[95,16],
+      html:inner});
     isleMarkers.push(L.marker([r[2],r[3]],{icon:icon,interactive:false}).addTo(map));
   });
+  /* equator label where the line crosses the view (Asia + Maldives zooms) */
+  if(outlinesOn&&z<9){
+    var bnds=map.getBounds();
+    if(bnds.getSouth()<0&&bnds.getNorth()>0){
+      var eLon=bnds.getWest()+(bnds.getEast()-bnds.getWest())*0.16;
+      var eTxt=lang==="dv"?"ބިސްމިއްސަ 0°":"Equator 0° · ބިސްމިއްސަ";
+      if(tryPlace(0,eLon,eTxt,30)){
+        isleMarkers.push(L.marker([0,eLon],{interactive:false,icon:L.divIcon({
+          className:"equator-label",iconSize:[190,20],iconAnchor:[95,22],
+          html:esc(eTxt)})}).addTo(map));
+      }
+    }
+  }
   /* islands: few spread references as you zoom in, full set at max zoom;
      collision avoidance keeps whatever would overlap off the map */
   var islands=ISLANDS.slice().sort(function(a,b){
@@ -2120,8 +2312,281 @@ function refreshMapLabels(){
   var compact=z<6;
   placeMarker=L.marker([place.lat,place.lon],{interactive:false,icon:L.divIcon({
     className:"",iconSize:[150,30],iconAnchor:[75,compact?24:34],
-    html:'<div class="place-pin'+(compact?" compact":"")+'">📍 '+esc(placeName())+
+    html:'<div class="place-pin'+(compact?" compact":"")+'">'+esc(placeName())+
       (pt!=null?' <span class="num">'+num(pt,1)+"°</span>":"")+"</div>"})}).addTo(map);
+}
+/* ---------- tropical cyclones (GDACS, official) + early-watch lows ----------
+   GDACS MAP feed (CORS-open, verified 2026-12-17): track segments with
+   class, timed points, uncertainty cone, wind-band polygons, max wind.
+   No per-point wind/pressure in the feed — the table says so honestly.
+   Early-watch lows are MODEL guidance only, never official cyclones. */
+var cyclones=[],cycState="idle",cycAt=0,cycGroup=null,cycSelected=null,lowGroup=null,earlyLows=[];
+function catOf(wind){
+  if(wind==null||!isFinite(wind))return{label:"—",cls:"d"};
+  if(wind<63)return{label:"D",cls:"d"};
+  if(wind<119)return{label:"TS",cls:"ts"};
+  if(wind<154)return{label:"C1",cls:"c1"};
+  if(wind<178)return{label:"C2",cls:"c2"};
+  if(wind<209)return{label:"C3",cls:"c3"};
+  if(wind<252)return{label:"C4",cls:"c4"};
+  return{label:"C5",cls:"c5"};
+}
+function classColor(cls){
+  return{TD:"#6db3f2",TS:"#3ecf8e",HU:"#ffb020",TY:"#fb923c",ST:"#f87171"}[cls]||"#f2f8fc";
+}
+function haversineKm(a,b,c,d){
+  var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;
+  var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function bearingDeg(a,b,c,d){
+  var r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r);
+  var x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);
+  return (Math.atan2(y,x)/r+360)%360;
+}
+function compass(deg){return["N","NE","E","SE","S","SW","W","NW"][Math.round(deg/45)%8]}
+function parseGdacsPointLabel(lbl){
+  var m=String(lbl||"").match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})\s*UTC/);
+  if(!m)return null;
+  var now=new Date(),y=now.getUTCFullYear();
+  var d=new Date(Date.UTC(y,+m[2]-1,+m[1],+m[3],+m[4]));
+  if(d.getTime()-now.getTime()>180*86400e3)d=new Date(Date.UTC(y-1,+m[2]-1,+m[1],+m[3],+m[4]));
+  if(now.getTime()-d.getTime()>180*86400e3)d=new Date(Date.UTC(y+1,+m[2]-1,+m[1],+m[3],+m[4]));
+  return d;
+}
+function loadCyclones(){
+  if(cycState==="loading")return;
+  cycState="loading";
+  jget("https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP?eventtype=TC",25000)
+  .then(function(d){
+    var feats=(d&&d.features)||[],byId={};
+    feats.forEach(function(f){
+      var p=f.properties||{},id=p.eventid;
+      if(!byId[id])byId[id]={id:id,name:p.eventname||p.name||"Cyclone",props:p,
+        segments:[],points:[],cone:null,bands:[],centroid:null};
+      var c=byId[id],g=f.geometry||{};
+      if(p.Class==="Point_Centroid")c.centroid=g.coordinates;
+      else if(p.polygonlabel==="Uncertainty Cones")c.cone=g.coordinates;
+      else if(g.type==="Polygon")c.bands.push(f);
+      else if(g.type==="LineString")c.segments.push(f);
+      else if(g.type==="Point"){
+        var when=parseGdacsPointLabel(p.polygonlabel);
+        if(when)c.points.push({time:when,lat:g.coordinates[1],lon:g.coordinates[0]});
+      }
+    });
+    cyclones=Object.keys(byId).map(function(k){return byId[k]}).filter(function(c){
+      if(!c.centroid)return false;
+      var lon=c.centroid[0],lat=c.centroid[1];
+      return lon>=40&&lon<=125&&lat>=-25&&lat<=40; /* Asia / Indian Ocean */
+    });
+    cyclones.forEach(function(c){
+      c.lat=c.centroid[1];c.lon=c.centroid[0];
+      c.wind=c.props.severitydata?c.props.severitydata.severity:null;
+      c.points.sort(function(a,b){return a.time-b.time});
+      c.distKm=haversineKm(DEFAULT_PLACE.lat,DEFAULT_PLACE.lon,c.lat,c.lon);
+      c.bearing=bearingDeg(DEFAULT_PLACE.lat,DEFAULT_PLACE.lon,c.lat,c.lon);
+      var pts=c.points.filter(function(pt){return pt.time.getTime()<=Date.now()+3600e3});
+      if(pts.length>=2){
+        var a=pts[pts.length-2],b=pts[pts.length-1];
+        c.moving=bearingDeg(a.lat,a.lon,b.lat,b.lon);
+      }
+    });
+    /* NEW flag: first ever load sets the baseline silently */
+    var seen=null;
+    try{seen=JSON.parse(store("dw2-cyclones-seen")||"null")}catch(e){}
+    cyclones.forEach(function(c){c.isNew=!!(seen&&seen.indexOf(c.id)<0)});
+    try{store("dw2-cyclones-seen",JSON.stringify(cyclones.map(function(c){return c.id})))}catch(e){}
+    if(!cycSelected||!cyclones.some(function(c){return c.id===cycSelected}))
+      cycSelected=cyclones.length?cyclones[0].id:null;
+    cycState="ok";cycAt=Date.now();
+    drawCyclones();renderCyclonePanel();
+  }).catch(function(){
+    cycState="fail";cycAt=Date.now();renderCyclonePanel();
+  });
+}
+function drawCyclones(){
+  if(!map||typeof L==="undefined")return;
+  if(cycGroup){map.removeLayer(cycGroup);cycGroup=null}
+  if(!cyclones.length)return;
+  var layers=[],renderer=L.canvas({pane:"cyclonePane",padding:0.5});
+  cyclones.forEach(function(c){
+    c.bands.forEach(function(f){
+      var lbl=f.properties.polygonlabel||"";
+      var col=lbl.indexOf("120")>=0?"#f87171":lbl.indexOf("90")>=0?"#fb923c":"#3ecf8e";
+      layers.push(L.geoJSON(f,{pane:"cyclonePane",renderer:renderer,interactive:false,
+        style:{color:col,weight:1,opacity:0.5,fillColor:col,fillOpacity:0.1}}));
+    });
+    if(c.cone)layers.push(L.geoJSON({type:"Polygon",coordinates:c.cone},
+      {pane:"cyclonePane",renderer:renderer,interactive:false,
+       style:{color:"rgba(240,248,252,.55)",weight:1.2,dashArray:"5 6",
+              fillColor:"#ffffff",fillOpacity:0.1}}));
+    c.segments.forEach(function(f){
+      var pts=f.geometry.coordinates.map(function(pt){return[pt[1],pt[0]]});
+      layers.push(L.polyline(pts,{pane:"cyclonePane",renderer:renderer,interactive:false,
+        color:classColor(f.properties.polygonlabel),weight:2.6,opacity:0.95,
+        lineJoin:"round",lineCap:"round"}));
+    });
+    c.points.forEach(function(pt){
+      var future=pt.time.getTime()>Date.now();
+      layers.push(L.circleMarker([pt.lat,pt.lon],{pane:"cyclonePane",renderer:renderer,
+        interactive:false,radius:4,color:"#fff",weight:1.4,
+        fillColor:future?"rgba(6,30,48,.9)":"#ffb020",fillOpacity:1}));
+    });
+    var cat=catOf(c.wind);
+    var mk=L.marker([c.lat,c.lon],{icon:L.divIcon({className:"",iconSize:[190,30],
+      iconAnchor:[95,15],html:'<div class="cyc-marker">🌀 '+esc(c.name)+" · "+cat.label+
+      (c.wind!=null?' <span class="num">'+Math.round(c.wind)+" km/h</span>":"")+"</div>"})});
+    mk.on("click",function(){cycSelected=c.id;renderCyclonePanel();
+      var el=$("#cycPanel");if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"})});
+    layers.push(mk);
+  });
+  cycGroup=L.layerGroup(layers).addTo(map);
+}
+function renderCyclonePanel(){
+  var el=$("#cycPanel"),banner=$("#cycBanner");if(!el)return;
+  var near=cyclones.filter(function(c){return c.distKm<=1500});
+  if(banner){
+    if(near.length){
+      var n=near[0],ncat=catOf(n.wind);
+      banner.innerHTML="🌀 "+(n.isNew?'<span class="newbadge">'+esc(t("cycNew"))+"</span> ":"")+
+        esc(n.name)+" · "+ncat.label+(n.wind!=null?' · <span class="num">'+Math.round(n.wind)+" km/h</span>":"")+
+        ' · <span class="num">'+Math.round(n.distKm)+" km "+compass(n.bearing)+"</span> "+esc(t("cycFrom"))+
+        (n.moving!=null?" · "+esc(t("cycMoving"))+" "+compass(n.moving):"");
+      banner.className="cyc-banner show";
+    }else banner.className="cyc-banner";
+  }
+  var h='<h3>'+esc(t("cycTitle"))+'</h3>';
+  if(cycState==="fail"){
+    h+='<p class="note">'+esc(t("cycFail"))+'</p>';
+  }else if(!cyclones.length){
+    h+='<p class="note">'+esc(t("cycNone"))+
+      (cycAt?' '+esc(t("cycChecked"))+' <span class="num">'+fmtTime(new Date(cycAt))+"</span> ("+esc(t("mvt"))+")":"")+"</p>";
+  }else{
+    h+='<div class="layerrow" style="position:static;max-width:none;justify-content:flex-start">'+
+      cyclones.map(function(c){
+        return '<button type="button" class="pill'+(c.id===cycSelected?" on":"")+
+          '" data-cyc="'+c.id+'">'+esc(c.name)+(c.isNew?' · '+esc(t("cycNew")):"")+"</button>"}).join("")+"</div>";
+    var c=cyclones.filter(function(x){return x.id===cycSelected})[0]||cyclones[0];
+    var cat=catOf(c.wind);
+    h+='<p style="margin:8px 0 2px"><b>'+esc(c.name)+'</b> '+
+      (c.isNew?'<span class="newbadge">'+esc(t("cycNew"))+"</span> ":"")+
+      '<span class="catbadge '+cat.cls+'">'+cat.label+"</span>"+
+      (c.wind!=null?' <span class="num">'+Math.round(c.wind)+" km/h</span>":"")+
+      ' · <span class="num">'+Math.round(c.distKm)+" km "+compass(c.bearing)+"</span> "+esc(t("cycFrom"))+
+      (c.moving!=null?" · "+esc(t("cycMoving"))+" "+compass(c.moving):"")+
+      '<br><span class="note">'+esc(c.props.severitydata?c.props.severitydata.severitytext:"")+
+      " · GDACS "+esc(c.props.alertlevel||"")+" · "+esc(c.props.source||"")+"</span></p>";
+    if(c.points.length){
+      var nowIdx=-1;
+      c.points.forEach(function(pt,i){if(pt.time.getTime()<=Date.now())nowIdx=i});
+      h+='<div class="cyc-tablewrap"><table class="cyc-table"><thead><tr><th>Date</th><th>Time (MVT)</th><th>Class</th><th>Position</th><th>Wind</th><th>Pressure</th></tr></thead><tbody>'+
+        c.points.map(function(pt,i){
+          var seg=null,bd=1e9;
+          c.segments.forEach(function(f){
+            f.geometry.coordinates.forEach(function(q){
+              var dd=Math.hypot(q[1]-pt.lat,q[0]-pt.lon);
+              if(dd<bd){bd=dd;seg=f.properties.polygonlabel}});
+          });
+          return '<tr'+(i===nowIdx?' class="nowrow"':"")+'><td>'+fmtDay(pt.time)+"</td><td>"+
+            fmtTime(pt.time)+"</td><td>"+esc(seg||"—")+'</td><td class="num">'+
+            num(pt.lat,1)+", "+num(pt.lon,1)+"</td><td>—</td><td>—</td></tr>"}).join("")+
+        "</tbody></table></div>"+
+        '<p class="note">'+esc(t("cycTableNote"))+"</p>";
+    }
+    var report=c.props.url&&c.props.url.report;
+    h+='<p class="note">'+(report?'<a href="'+esc(report)+'" target="_blank" rel="noopener">GDACS report ↗</a> · ':"")+
+      '<a href="https://cap.meteorology.gov.mv/rss/alerts/" target="_blank" rel="noopener">MMS warnings ↗</a></p>';
+  }
+  /* early-watch model lows */
+  h+='<p class="note" style="margin-top:10px"><b>L</b> '+esc(t("lowWatch"))+": "+
+    (earlyLows.length?earlyLows.map(function(l){
+      return '<span class="num">'+Math.round(l.p)+" hPa · "+num(l.lat,1)+", "+num(l.lon,1)+"</span>"}).join(" · ")
+      :esc(t("lowNone")))+"<br>"+esc(t("lowNote"))+
+    ' <a href="https://rsmcnewdelhi.imd.gov.in/genesis-forecast.php" target="_blank" rel="noopener">IMD RSMC TC Genesis outlook ↗</a></p>';
+  el.innerHTML=h;
+  $$("#cycPanel [data-cyc]").forEach(function(b){
+    b.onclick=function(){cycSelected=+b.dataset.cyc;renderCyclonePanel()}});
+}
+/* ----- early watch: notable model low-pressure centres over ocean ----- */
+function isOceanBox(la,lo){
+  if(la>=-6&&la<=6&&lo>=45&&lo<=105)return !(la>-6&&lo>96); /* equatorial IO */
+  if(la>6&&la<=25&&lo>=45&&lo<72)return !(la>12&&lo<58); /* Arabian Sea */
+  if(la>5&&la<=22&&lo>=80&&lo<=95)return true; /* Bay of Bengal */
+  if(la<-6&&la>=-22&&lo>=45&&lo<=100)return true; /* south IO */
+  if(la>5&&la<=20&&lo>100&&lo<=122)return true; /* S China Sea / W Pacific edge */
+  return false;
+}
+function windAtGrid(g,lat,lon){
+  var u=interp(g.windU,lat,lon,g),v=interp(g.windV,lat,lon,g);
+  return (u==null||v==null)?null:{u:u,v:v};
+}
+function detectLowsInGrid(g){
+  if(!g||!g.pressure)return[];
+  var out=[],step=g.lats[1]-g.lats[0],ring=step>=2?1:3;
+  for(var i=ring;i<g.lats.length-ring;i++)for(var j=ring;j<g.lons.length-ring;j++){
+    var la=g.lats[i],lo=g.lons[j],p=g.pressure[i][j];
+    if(p==null||p>1006||!isOceanBox(la,lo))continue;
+    var isMin=true,ringSum=0,ringN=0;
+    for(var di=-ring;di<=ring;di++)for(var dj=-ring;dj<=ring;dj++){
+      if(!di&&!dj)continue;
+      var q=g.pressure[i+di][j+dj];if(q==null)continue;
+      if(Math.max(Math.abs(di),Math.abs(dj))===1&&q<p)isMin=false;
+      if(Math.max(Math.abs(di),Math.abs(dj))===ring){ringSum+=q;ringN++}
+    }
+    if(!isMin||!ringN||ringSum/ringN-p<3)continue;
+    /* cyclonic circulation: tangential wind around the centre */
+    var d=step*ring,hemi=la>=0?1:-1;
+    var n=windAtGrid(g,la+d,lo),so=windAtGrid(g,la-d,lo),
+        e=windAtGrid(g,la,lo+d),w=windAtGrid(g,la,lo-d);
+    if(!n||!so||!e||!w)continue;
+    var score=0;
+    if(-n.u*hemi>2)score++;if(so.u*hemi>2)score++;
+    if(e.v*hemi>2)score++;if(-w.v*hemi>2)score++;
+    if(score<3)continue;
+    /* follow the minimum through forecast pressure frames */
+    var path=[{lat:la,lon:lo,p:p}],clat=la,clon=lo;
+    (g.pressureFrames||[]).slice(1,13).forEach(function(fr){
+      var best=null;
+      for(var ii=0;ii<g.lats.length;ii++)for(var jj=0;jj<g.lons.length;jj++){
+        if(Math.abs(g.lats[ii]-clat)>3.2||Math.abs(g.lons[jj]-clon)>3.2)continue;
+        var v=fr[ii][jj];
+        if(v!=null&&(!best||v<best.p))best={lat:g.lats[ii],lon:g.lons[jj],p:v};
+      }
+      if(best&&best.p<=1009){path.push(best);clat=best.lat;clon=best.lon}
+    });
+    out.push({lat:la,lon:lo,p:p,path:path});
+  }
+  return out;
+}
+function refreshEarlyLows(){
+  var found=[];
+  [GRIDS.local.data,GRIDS.asia.data].forEach(function(g){
+    if(!g)return;
+    detectLowsInGrid(g).forEach(function(l){
+      if(!found.some(function(x){return Math.hypot(x.lat-l.lat,x.lon-l.lon)<4}))found.push(l)});
+  });
+  earlyLows=found.slice(0,4);
+  drawLows();renderCyclonePanel();
+}
+function drawLows(){
+  if(!map||typeof L==="undefined")return;
+  if(lowGroup){map.removeLayer(lowGroup);lowGroup=null}
+  if(!earlyLows.length)return;
+  var layers=[];
+  earlyLows.forEach(function(l){
+    if(l.path.length>1)layers.push(L.polyline(
+      l.path.map(function(pt){return[pt.lat,pt.lon]}),
+      {pane:"cyclonePane",interactive:false,color:"rgba(255,170,150,.75)",
+       weight:1.8,dashArray:"4 7",lineCap:"round"}));
+    var mk=L.marker([l.lat,l.lon],{icon:L.divIcon({className:"low-marker",
+      iconSize:[170,52],iconAnchor:[85,15],
+      html:'<span class="lc">L</span><span class="ll num">'+Math.round(l.p)+
+        " hPa · "+esc(t("lowWatch"))+"</span>"})});
+    mk.on("click",function(){
+      var el=$("#cycPanel");if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"})});
+    layers.push(mk);
+  });
+  lowGroup=L.layerGroup(layers).addTo(map);
 }
 /* ---------- cameras: tap-to-play, 12s timeout, honest OFFLINE ---------- */
 var CAMS=[
@@ -2411,9 +2876,9 @@ $("#bigBtn").onclick=function(){bigText=!bigText;store("dw2-big",bigText?"1":"0"
   this.setAttribute("aria-pressed",bigText)};
 $("#lowBtn").onclick=function(){lowData=!lowData;store("dw2-low",lowData?"1":"0");applyLang()};
 $("#refreshBtn").onclick=function(){this.innerHTML='<span class="spin">↻</span>';var b=this;
-  loadAll().then(function(){b.textContent=t("refresh")});
+  loadAll().then(function(){b.textContent=t("refresh")});loadCyclones();
   if(mapReady){loadGrid(desiredGridKey(),true);
-    satState="idle";loadSatellite();loadRadar()}};
+    satState="idle";loadSatellite();libreLastFail=0;loadLibre()}};
 function setMapActive(on){
   mapActive=on;
   $("#mapGuard").style.display=on?"none":"flex";
@@ -2483,8 +2948,8 @@ $$("[data-collapse]").forEach(function(b){b.onclick=function(){
     }
   }catch(e){}
   applyLang();
-  loadAll().then(function(){D.cachedAt=null;renderHero()});
-  setInterval(function(){if(!document.hidden)loadAll()},15*60*1000);
+  loadAll().then(function(){D.cachedAt=null;renderHero()});loadCyclones();
+  setInterval(function(){if(!document.hidden){loadAll();loadCyclones()}},15*60*1000);
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden&&Date.now()-D.at>10*60*1000)loadAll();
   });
