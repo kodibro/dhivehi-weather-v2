@@ -6,7 +6,7 @@
 <title>Dhivehi Weather — ދިވެހި މޫސުން</title>
 <meta name="description" content="Dhivehi-first live weather for the Maldives: MMS alerts, rain nowcast, sea conditions, live cameras and forecast map.">
 <meta name="theme-color" content="#06283d">
-<!-- Dhivehi Weather v2.1.14 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
+<!-- Dhivehi Weather v2.1.15 — ONE codebase, ONE version for web, GitHub Pages and the Android APK wrap.
      Fully static, relative paths only, no server, no API keys. The APK wraps these exact files. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min
 .mapctl button{background:rgba(6,36,56,.92);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;min-height:42px;font-weight:700;font-size:.9em;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .mapctl button:hover{border-color:var(--accent)}
 #mapReadout{position:absolute;z-index:810;left:10px;top:56px;max-width:calc(100% - 100px);background:rgba(6,36,56,.92);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.88em;display:none;}
-#mapLoading{position:absolute;z-index:820;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,26,42,.45);font-weight:700}
+#mapLoading{position:absolute;z-index:820;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,26,42,.45);font-weight:700;pointer-events:none}
 #mapLoading.show{display:flex}
 .timeline{display:none;align-items:center;gap:12px;margin-top:10px;direction:ltr;flex-wrap:nowrap;background:rgba(10,38,60,.72);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
 .timeline.show{display:flex}
@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min
 .legend .ticks{display:flex;justify-content:space-between;margin-top:3px}
 .legend .ticks span{white-space:nowrap}
 .legend .streakrow{display:flex;align-items:center;gap:8px;margin:3px 0;color:rgba(226,240,250,.9)}
-.legend .streak{display:inline-block;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff)}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:grayscale(1) sepia(.92) hue-rotate(175deg) saturate(2.1) brightness(.8) contrast(1.15)}.leaflet-sat-pane img{mix-blend-mode:screen;filter:saturate(.42) brightness(.86)}.libre-frame,.sat-frame{transition:opacity .65s ease-in-out}.legend .ticks{position:relative;height:1.15em}.legend .ticks span{position:absolute;transform:translateX(-50%)}
+.legend .streak{display:inline-block;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff)}#mapStatus .maperr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapStatus .err{display:block;flex:1 1 220px}.leaflet-tile-pane{filter:grayscale(1) sepia(.92) hue-rotate(175deg) saturate(2.1) brightness(.8) contrast(1.15)}.leaflet-sat-pane img{mix-blend-mode:screen;filter:saturate(.78) contrast(1.3) brightness(.94)}.libre-frame,.sat-frame{transition:opacity .45s ease-in-out}.legend .ticks{position:relative;height:1.15em}.legend .ticks span{position:absolute;transform:translateX(-50%)}
 .leaflet-container{font-family:inherit;background:#051426}
 .leaflet-bottom.leaflet-right{bottom:56px}
 .leaflet-control-attribution{opacity:.78}
@@ -214,7 +214,7 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
 </div>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.14</span></div>
+    <div class="brand"><span id="brand">ދިވެހި މޫސުން</span> <span class="ver num">v2.1.15</span></div>
     <div class="tools">
       <a class="pill ndma" href="tel:115">NDMA <span class="num">115</span></a>
       <button class="pill" id="langBtn">English</button>
@@ -313,17 +313,17 @@ footer .dl a{background:var(--glass2);border:1px solid var(--line);border-radius
     </div>
     <p id="footNote"></p>
     <p><b id="footWarn"></b></p>
-    <p class="num">Dhivehi Weather v2.1.14</p>
+    <p class="num">Dhivehi Weather v2.1.15</p>
   </footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-/* Dhivehi Weather v2.1.14 — one file, one version: web = GitHub Pages = APK wrap.
+/* Dhivehi Weather v2.1.15 — one file, one version: web = GitHub Pages = APK wrap.
    Default place is Hulhumalé. GPS only when the user taps. No IP location, ever.
    One data model per place: every panel reads the same fetched objects, each
    labelled with its source and time, so numbers cannot disagree silently. */
-var VERSION="2.1.14";
+var VERSION="2.1.15";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store("dw2-lang")==="en"?"en":"dv";
@@ -334,6 +334,7 @@ var DEFAULT_PLACE={name:"Hulhumalé",dv:"ހުޅުމާލެ",lat:4.218,lon:73.542,
 var place=DEFAULT_PLACE;
 try{var saved=JSON.parse(store("dw2-place")||"null");if(saved&&isFinite(saved.lat)&&isFinite(saved.lon)){place=saved;place.src="saved"}}catch(e){}
 var D={wx:null,marine:null,models:null,rainbow:null,metar:null,gov:null,aq:null,at:0,errors:{}};
+var heroTempShown=null; /* exact temp the hero is displaying; the map pin reads this */
 var ISLANDS=[
 ["Hulhumalé","ހުޅުމާލެ",4.218,73.542],["Malé","މާލެ",4.175,73.509],["Villingili","ވިލިނގިލި",4.173,73.484],
 ["Thulusdhoo","ތުލުސްދޫ",4.374,73.653],["Maafushi","މާފުށި",3.938,73.487],["Dhiffushi","ދިއްފުށި",4.44,73.71],
@@ -493,8 +494,9 @@ function srcLabel(){return t(place.src==="gps"?"srcGps":place.src==="saved"?"src
 /* ---------- renders ---------- */
 function renderHero(){
   var el=$("#hero");
-  if(!D.wx){el.innerHTML='<p class="err">'+esc(t("wxFail"))+'</p>';return}
+  if(!D.wx){heroTempShown=null;el.innerHTML='<p class="err">'+esc(t("wxFail"))+'</p>';return}
   var c=D.wx.current,isDay=c.is_day===1;
+  heroTempShown=c.temperature_2m;
   var h='<div><div class="place">'+esc(placeName())+'</div>'+
     '<div class="coords"><span class="num">'+num(place.lat,3)+", "+num(place.lon,3)+'</span> · '+esc(srcLabel())+'</div>'+
     '<div class="bigtemp num">'+tempC(c.temperature_2m)+'</div>'+
@@ -752,10 +754,11 @@ function applyLang(){
    in a browser and in the Android WebView wrap. Windy is only a fallback link. */
 var map=null,activeLayer="windrain",mapReady=false,mapActive=false,mapExpanded=false,mapVisible=false;
 var GRID=null,GRIDKEY="asia",activePreset="asia",refLayer=null;
-var satLayers=[],satFrames=[],satState="idle";
+var satLayers=[],satFrames=[],satState="idle",satReady={},satWait=0;
 var libreLayers=[],libreFrames=[],libreState="idle",libreLastFail=0; /* observed rain */
 var libreShown=-1,libreWanted=-1,libreReady={},libreRevealTimer=null; /* double-buffer state */
 var libreStats={},libreBad={},libreWait=0; /* per-frame tile ok/err, failed frames, play hold count */
+var libreSig=[]; /* per-frame tile content signatures, for duplicate-frame skipping */
 var frameIdx=0,frameTimer=null,framePlaying=false,placeMarker=null,isleMarkers=[],tapMarker=null;
 var outlinesOn=store("dw2-outlines")!=="0",outlineGroup=null,outlineLayers=[],landLayers=[],baseTile=null; /* default ON */
 var fieldCv=null,fadeCv=null,partCv=null,particles=[],partRaf=null,lastPartT=0;
@@ -1443,7 +1446,7 @@ var FIELD_ALPHA={windrain:0.85,rain:0.92,temp:0.62,sat:0.72};
 var SCALES={
  rain:{min:0,max:20,unit:"mm/h",ticks:["0.5","2","5","10","20+"],stops:[[0.1,[168,205,252]],[0.5,[110,165,248]],[2,[96,102,235]],[5,[138,52,196]],[10,[168,32,104]],[20,[128,10,38]]]},
  temp:{min:0,max:36,unit:"°C",tickVals:[0,9,18,27,36],stops:[[0,[45,82,145]],[9,[52,128,168]],[15,[52,155,140]],[20,[92,170,102]],[24,[170,190,80]],[27,[235,195,72]],[30,[242,140,54]],[33,[226,84,46]],[36,[168,36,36]]]},
- sat:{min:0,max:1,unit:"cloud-top °C ≈",tickVals:[0,0.2,0.4,0.6,0.8,1],ticks:["+20° warm","","−20°","","−50°","−80° storm tops"],stops:[[0,[96,110,126]],[0.5,[70,104,92]],[0.75,[152,118,70]],[1,[148,72,58]]]}
+ sat:{min:0,max:1,unit:"cloud-top °C ≈",tickVals:[0,0.2,0.4,0.6,0.8,1],ticks:["+20°","","−20°","","−50°","−80°"],stops:[[0,[96,110,126]],[0.5,[70,104,92]],[0.75,[152,118,70]],[1,[148,72,58]]]}
 };
 /* Same ramp in normalized 0..1 intensity (sqrt of mm/h, matching the legend
    positions) for the observed-rain tiles, whose grayscale value is an
@@ -1498,23 +1501,27 @@ function paintLegend(){
     el.innerHTML='<div class="ltitle">'+esc(t("legendWind"))+'</div>'+
       [[16,"10 km/h"],[30,"25 km/h"],[46,"40+ km/h"]].map(function(r){
         return '<div class="streakrow"><span class="streak" style="width:'+r[0]+'px"></span><span class="num">'+r[1]+"</span></div>"}).join("");
-    return;
+    updateCycEdge();return;
   }
   var sc=hasRain()?SCALES.rain:SCALES[activeLayer];
   if(!sc){el.innerHTML="";return}
   var fa=FIELD_ALPHA[activeLayer]==null?0.5:FIELD_ALPHA[activeLayer];
   function pos(v){return hasRain()?Math.round(Math.sqrt(Math.max(0,v)/sc.max)*100)
     :Math.round((v-sc.min)/(sc.max-sc.min)*100)}
+  function tickSpan(v,lbl){
+    var pc=pos(v),tr=pc<=2?"translateX(0)":pc>=98?"translateX(-100%)":"translateX(-50%)";
+    return '<span class="num" style="left:'+pc+'%;transform:'+tr+'">'+esc(lbl)+"</span>";
+  }
   if(hasRain()){
     /* one ramp, one legend: observed tiles and model blobs share it */
     var tickVals=[0.5,2,5,10,20];
     el.innerHTML='<div class="ltitle num">'+esc(t("legendRain"))+'</div>'+
       '<span class="grad" style="background:'+rainGradientCSS()+'"></span>'+
       '<span class="ticks">'+tickVals.map(function(v,i){
-        return '<span class="num" style="left:'+pos(v)+'%">'+esc(sc.ticks[i])+"</span>"}).join("")+"</span>"+
+        return tickSpan(v,sc.ticks[i])}).join("")+"</span>"+
       '<div class="lsub">'+esc(t(libreState==="ok"?"legendObserved":"legendModel"))+
       (activeLayer==="windrain"?" · "+esc(t("legendWindSub")):"")+"</div>";
-    return;
+    updateCycEdge();return;
   }
   var stops=sc.stops.map(function(s){
     return "rgba("+s[1].join(",")+","+fa+") "+pos(s[0])+"%"}).join(",");
@@ -1523,7 +1530,8 @@ function paintLegend(){
   el.innerHTML='<div class="ltitle num">'+title+'</div><span class="grad" style="background:linear-gradient(90deg,'+stops+')"></span>'+
     '<span class="ticks">'+(sc.tickVals||[]).map(function(v,i){
       var lbl=isTemp?(imperial?Math.round(v*9/5+32):v):sc.ticks[i];
-      return '<span class="num" style="left:'+pos(v)+'%">'+esc(lbl)+"</span>"}).join("")+"</span>";
+      return tickSpan(v,lbl)}).join("")+"</span>";
+  updateCycEdge();
 }
 function initMap(){
   if(mapReady||typeof L==="undefined"){
@@ -1558,7 +1566,7 @@ function initMap(){
      offset moves. Zoom/resize re-anchor on end. */
   map.on("move",function(){updateCvOffset()});
   map.on("zoom resize",function(){sizeCanvases(true);drawField()});
-  map.on("zoomend moveend resize",function(){sizeCanvases(true);drawField();refreshMapLabels();chooseGrid();applyOutlineStyle();updateCycEdge()});
+  map.on("zoomend moveend resize",function(){sizeCanvases(true);drawField();if(activeLayer==="sat")showSatFrame(frameIdx);refreshMapLabels();chooseGrid();applyOutlineStyle();updateCycEdge()});
   map.on("dragstart",function(){if(activePreset){activePreset=null;buildPresetRow()}});
   /* tap/click only for values: hover used to move the readout away from
      the tap marker, so coordinates and marker disagreed */
@@ -1775,15 +1783,12 @@ function normalizeGridTime(d){
   if(!isFinite(t0))return d;
   var shift=Math.floor((Date.now()-t0)/3600e3);
   if(shift>0){
+    /* truncate to the hours the cache really has — padding the tail by
+       cloning the last frame made half the playback show one picture */
     d.rainFrames=(d.rainFrames||[]).slice(shift);
-    while(d.rainFrames.length<13)d.rainFrames.push(d.rainFrames[d.rainFrames.length-1]||null);
-    if(d.tempFrames&&d.tempFrames.length){d.tempFrames=d.tempFrames.slice(shift);
-      while(d.tempFrames.length<13)d.tempFrames.push(d.tempFrames[d.tempFrames.length-1]||null);}
-    if(d.windFrames){d.windFrames=d.windFrames.slice(shift);
-      while(d.windFrames.length<13)d.windFrames.push(d.windFrames[d.windFrames.length-1]||null);}
-    if(d.pressureFrames&&d.pressureFrames.length){
-      d.pressureFrames=d.pressureFrames.slice(shift);
-      while(d.pressureFrames.length<13)d.pressureFrames.push(d.pressureFrames[d.pressureFrames.length-1]||null);}
+    if(d.tempFrames)d.tempFrames=d.tempFrames.slice(shift);
+    if(d.windFrames)d.windFrames=d.windFrames.slice(shift);
+    if(d.pressureFrames)d.pressureFrames=d.pressureFrames.slice(shift);
     d.times=d.times.slice(shift);
   }
   d.hourIdx=0;return d;
@@ -1800,7 +1805,8 @@ function gridCacheLoad(key){
     d.pressure=c.pressure||d.pressure;d.pressureFrames=c.pressureFrames||d.pressureFrames;
     d.windFrames=c.windFrames||null;
     d.stale=true;
-    return normalizeGridTime(finalizeGrid(d));
+    d=normalizeGridTime(finalizeGrid(d));
+    return d.times&&d.times.length?d:null; /* every cached hour elapsed */
   }catch(e){return null}
 }
 function fetchGridData(key,def,onProgress){
@@ -1938,6 +1944,10 @@ function tempLabel(c,dec){
    except on a future temperature frame where it follows the frame */
 function placeTemp(){
   if(activeLayer==="temp"&&frameIdx>0)return tempAt(place.lat,place.lon);
+  /* the hero value on screen, not D.wx: a fresh fetch lands in D.wx
+     before renderAll repaints the hero, and the pin must never read
+     ahead of (or behind) the hero number */
+  if(heroTempShown!=null)return heroTempShown;
   if(D.wx&&D.wx.current&&D.wx.current.temperature_2m!=null)return D.wx.current.temperature_2m;
   return tempAt(place.lat,place.lon);
 }
@@ -1962,23 +1972,49 @@ function loadSatellite(){
   if(!map||satState==="loading")return;
   satState="loading";paintMapStatus();
   satLayers.forEach(function(l){map.removeLayer(l)});satLayers=[];
-  satFrames=satFrameTimes();
+  satFrames=satFrameTimes();satReady={};satWait=0;
   var loaded=0,errors=0;
   satFrames.forEach(function(tm,i){
     var iso=tm.toISOString().replace(/\.\d+Z$/,"Z");
     var l=L.tileLayer("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/"+
       iso+"/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
       {pane:"satPane",maxNativeZoom:6,maxZoom:17,opacity:0,className:"sat-frame"});
-    l.on("tileload",function(){loaded++;if(satState!=="ok"){satState="ok";paintMapStatus();updateTimeline()}});
-    l.on("tileerror",function(){errors++;if(loaded===0&&errors>14){satState="fail";paintMapStatus()}});
+    var st={ok:0,err:0};
+    l.on("tileload",function(){loaded++;st.ok++;
+      if(satState!=="ok"){satState="ok";paintMapStatus();updateTimeline()}});
+    l.on("tileerror",function(){errors++;st.err++;
+      if(loaded===0&&errors>14){satState="fail";paintMapStatus()}});
+    l.on("load",function(){
+      satReady[i]=st.ok>0&&st.ok>=st.err;
+      if(activeLayer==="sat")paintMapStatus();});
     satLayers.push(l);
   });
-  if(activeLayer==="sat")showSatFrame(frameIdx);
+  showSatFrame(frameIdx); /* mounts the newest frame as a preload */
+  if(activeLayer==="sat"&&!framePlaying&&!lowData){
+    /* Satellite was the restored layer before frames existed: start
+       on the newest ready frame and play, holding for unloaded ones */
+    frameIdx=satDefaultIdx();showSatFrame(frameIdx);
+    updateTimeline();startFramePlay();
+  }
+}
+function satDefaultIdx(){
+  for(var i=satFrames.length-1;i>=0;i--)if(satReady[i])return i;
+  return Math.max(0,satFrames.length-1);
 }
 function showSatFrame(i){
+  if(!map)return;
+  /* IR tiles top out at z6: at Malé zoom the upscaled wash must thin
+     out so geography reads through it instead of plain grey */
+  var z=map.getZoom();
+  var alpha=z<=6.5?FIELD_ALPHA.sat:Math.max(0.46,FIELD_ALPHA.sat-(z-6.5)*0.06);
   satLayers.forEach(function(l,j){
-    if(activeLayer==="sat"){if(!map.hasLayer(l))l.addTo(map);l.setOpacity(j===i?FIELD_ALPHA.sat:0)}
-    else if(map.hasLayer(l))map.removeLayer(l)});
+    if(activeLayer==="sat"){
+      if(!map.hasLayer(l))l.addTo(map);l.setOpacity(j===i?alpha:0);
+    }else if(j===satLayers.length-1&&!lowData){
+      /* preload only the newest frame, so opening Satellite never
+         starts on a blank frame; the rest mount on entry */
+      if(!map.hasLayer(l))l.addTo(map);l.setOpacity(0);
+    }else if(map.hasLayer(l))map.removeLayer(l)});
 }
 /* ----- observed rain: LibreWXR (NOAA RRQPE global precip + ECMWF fill,
    CC-BY-4.0, no key) — unlike RainViewer it actually covers the Maldives
@@ -2015,10 +2051,11 @@ function loadLibre(){
     if(!libreFrames.some(function(f){return f.kind==="past"}))
       throw new Error("no rain frames");
     libreLayers.forEach(function(l){if(map&&map.hasLayer(l))map.removeLayer(l)});
-    libreShown=-1;libreWanted=-1;libreReady={};libreStats={};libreBad={};libreWait=0;
+    libreShown=-1;libreWanted=-1;libreReady={};libreStats={};libreBad={};libreWait=0;libreSig=[];
     /* scheme 0 = grayscale intensity; canvas-recolour each tile through the
        blue -> purple -> dark-red LUT (table lookup, no per-pixel maths) */
     var Recolor=L.GridLayer.extend({createTile:function(coords,done){
+      var frameI=this.options.frameI;
       var tile=document.createElement("canvas");tile.width=tile.height=256;
       var img=new Image();img.crossOrigin="anonymous";
       img.onload=function(){
@@ -2031,6 +2068,17 @@ function loadLibre(){
             px[i]=c[0];px[i+1]=c[1];px[i+2]=c[2];
             px[i+3]=Math.round(a*c[3]);
           }
+          /* content signature of this tile (sampled): the feed repeats
+             some 10-min frames byte-identically around Malé (verified
+             2026-12-17: 5 of 17 steps identical on the Malé z7 tile,
+             0 of 17 on the Asia z4 tile), so duplicates are a viewport
+             fact, not a timeline fact — playback skips a frame whose
+             visible tiles match the frame already showing. */
+          var sh=2166136261;
+          for(var si=0;si<px.length;si+=28){
+            sh^=(px[si+3]<8?0:px[si]+px[si+3]*257);sh=Math.imul(sh,16777619)}
+          var sig=libreSig[frameI]||(libreSig[frameI]={});
+          sig[coords.z+"/"+coords.x+"/"+coords.y]=sh>>>0;
           ctx.putImageData(im,0,0);
           /* soften speckle: downscale then upscale with smoothing, so light
              rain reads as a wash, not saturated dots (edges mix only with
@@ -2055,7 +2103,7 @@ function loadLibre(){
       return tile;
     }});
     libreLayers=libreFrames.map(function(f,i){
-      var l=new Recolor({pane:"wxPane",maxNativeZoom:7,maxZoom:17,opacity:0,path:f.path,
+      var l=new Recolor({pane:"wxPane",maxNativeZoom:7,maxZoom:17,opacity:0,path:f.path,frameI:i,
          className:"libre-frame",
          attribution:"Rain: LibreWXR (NOAA RRQPE/ECMWF) CC-BY-4.0"});
       l.on("tileload",function(){var st=libreStats[i]||(libreStats[i]={ok:0,err:0});st.ok++});
@@ -2093,10 +2141,26 @@ function loadLibre(){
 function libreIsBad(i){
   return !!(libreBad[i]&&Date.now()-libreBad[i]<45000);
 }
+function libreDupOfShown(i){
+  /* true only when every tile both frames have loaded at the finest
+     common zoom is content-identical — i.e. revealing i would show
+     exactly what is already on screen at this viewport */
+  if(i===libreShown||libreShown<0)return false;
+  var a=libreSig[libreShown],b=libreSig[i];
+  if(!a||!b)return false;
+  var common=[],maxZ=-1,k;
+  for(k in b)if(a[k]!=null){common.push(k);var z=+k.split("/")[0];if(z>maxZ)maxZ=z}
+  if(!common.length)return false;
+  for(var c=0;c<common.length;c++){
+    k=common[c];
+    if(+k.split("/")[0]===maxZ&&a[k]!==b[k])return false;
+  }
+  return true;
+}
 function libreNextGood(from){
   var n=libreLayers.length;
   for(var k=0;k<n;k++){var j=((from+k)%n+n)%n;
-    if(j!==libreShown&&!libreIsBad(j))return j}
+    if(j!==libreShown&&!libreIsBad(j)&&!libreDupOfShown(j))return j}
   return -1;
 }
 function mountLibre(j){
@@ -2113,6 +2177,15 @@ function mountLibre(j){
 function revealLibre(i){
   if(!hasRain()||!map||libreWanted!==i)return;
   if(i!==libreShown&&!libreReady[i])return; /* never reveal an unloaded frame */
+  if(framePlaying&&libreDupOfShown(i)){
+    /* identical to what is showing at this zoom: not a playback step.
+       Advance to the next genuinely different frame; if there is none,
+       stop on the current frame rather than loop the same picture. */
+    var nxt=libreNextGood(i+1);
+    if(nxt===-1){frameIdx=libreShown;libreWanted=libreShown;stopFramePlay();
+      $("#mapScrub").value=frameIdx;paintFrameTime();return}
+    frameIdx=nxt;applyFrame();return;
+  }
   libreShown=i;libreWait=0;
   if(libreRevealTimer){clearTimeout(libreRevealTimer);libreRevealTimer=null}
   var target=activeLayer==="windrain"?0.85:0.92;
@@ -2291,14 +2364,30 @@ function respawnParticle(pt,sz){
 /* fast bilinear wind sample for particles (no allocations in the hot loop) */
 function windSampler(){
   if(!GRID||!GRID.lats||GRID.lats.length<2)return null;
+  var base={la0:GRID.lats[0],lo0:GRID.lons[0],
+    laStep:GRID.lats[1]-GRID.lats[0],loStep:GRID.lons[1]-GRID.lons[0],
+    nLat:GRID.lats.length,nLon:GRID.lons.length};
+  /* Wind + observed rain: the wind field follows the rain frame's own
+     time, interpolated between the hourly model grids (past rain frames
+     hold the current-hour wind — no past wind grid is fetched), instead
+     of one frozen field for the whole playback */
+  if(activeLayer==="windrain"&&libreState==="ok"&&GRID.windFrames&&
+     libreFrames[frameIdx]&&GRID.times&&GRID.times.length){
+    var t0=new Date(String(GRID.times[0]).replace(" ","T")+"+05:00").getTime();
+    if(isFinite(t0)){
+      var fi=(libreFrames[frameIdx].time-t0)/3600e3;
+      fi=Math.max(0,Math.min(GRID.windFrames.length-1,fi));
+      var i0=Math.floor(fi),i1=Math.min(i0+1,GRID.windFrames.length-1);
+      base.u=GRID.windFrames[i0].u;base.v=GRID.windFrames[i0].v;
+      base.u2=GRID.windFrames[i1].u;base.v2=GRID.windFrames[i1].v;
+      base.frac=fi-i0;return base;
+    }
+  }
   var useFrames=activeLayer==="wind"||
     (activeLayer==="windrain"&&libreState!=="ok");
   var fr=(useFrames&&GRID.windFrames)?
     GRID.windFrames[Math.min(frameIdx,GRID.windFrames.length-1)]:null;
-  return{u:fr?fr.u:GRID.windU,v:fr?fr.v:GRID.windV,
-    la0:GRID.lats[0],lo0:GRID.lons[0],
-    laStep:GRID.lats[1]-GRID.lats[0],loStep:GRID.lons[1]-GRID.lons[0],
-    nLat:GRID.lats.length,nLon:GRID.lons.length};
+  base.u=fr?fr.u:GRID.windU;base.v=fr?fr.v:GRID.windV;return base;
 }
 function sampleArr(g,fy,fx,nLat,nLon){
   fy=Math.max(0,Math.min(nLat-1.001,fy));
@@ -2350,6 +2439,12 @@ function particleStep(ts){
     var u=sampleArr(samp.u,fy,fx,samp.nLat,samp.nLon);
     var v=sampleArr(samp.v,fy,fx,samp.nLat,samp.nLon);
     if(u==null||v==null){respawnParticle(pt,sz);continue}
+    if(samp.frac>0&&samp.u2){
+      var u2=sampleArr(samp.u2,fy,fx,samp.nLat,samp.nLon);
+      var v2=sampleArr(samp.v2,fy,fx,samp.nLat,samp.nLon);
+      if(u2!=null)u+=(u2-u)*samp.frac;
+      if(v2!=null)v+=(v2-v)*samp.frac;
+    }
     var spd=Math.hypot(u,v);
     if(spd<1.4)pt.age+=dt*2.5; /* calm spots recycle instead of dotting */
     var vxT=u*pxPerKmh,vyT=-v*pxPerKmh;
@@ -2378,7 +2473,8 @@ function stopParticles(){if(partRaf)cancelAnimationFrame(partRaf);partRaf=null;c
 /* ----- layers, timeline, status ----- */
 function frameCount(){
   if(activeLayer==="sat")return satFrames.length;
-  if(hasRain())return libreState==="ok"?libreFrames.length:13;
+  if(hasRain())return libreState==="ok"?libreFrames.length:
+    (GRID&&GRID.rainFrames?Math.min(13,GRID.rainFrames.length):0);
   if(activeLayer==="wind")return GRID&&GRID.windFrames?Math.min(13,GRID.windFrames.length):0;
   if(activeLayer==="temp")return hasTempFrames(GRID)?Math.min(13,GRID.tempFrames.length):0;
   return 0;
@@ -2387,7 +2483,7 @@ function setLayer(id){
   if(!LAYER_DEFS.some(function(l){return l.id===id}))id="windrain"; /* waves/unknown -> Wind + rain */
   if(!map)initMap();
   activeLayer=id;store("dw2-layer",id);buildLayerRow();stopFramePlay();
-  frameIdx=activeLayer==="sat"?Math.max(0,satFrames.length-1):(hasRain()&&libreState==="ok"?libreDefaultIdx():0);
+  frameIdx=activeLayer==="sat"?satDefaultIdx():(hasRain()&&libreState==="ok"?libreDefaultIdx():0);
   if(!map){paintMapStatus();updateTimeline();return}
   showSatFrame(frameIdx);
   showLibreFrame(frameIdx);
@@ -2401,7 +2497,7 @@ function setLayer(id){
 }
 function fmtFrame(d){
   try{return new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",
-    hour:"numeric",hour12:true,timeZone:"Indian/Maldives"}).format(d).replace(",","")}
+    hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Indian/Maldives"}).format(d).replace(",","")}
   catch(e){return fmtDay(d)+" "+fmtTime(d)}
 }
 function updateTimeline(){
@@ -2409,6 +2505,7 @@ function updateTimeline(){
      frames show Now with the scrubber parked and disabled */
   var n=frameCount(),tl=$("#mapTimeline");
   tl.className="timeline show";
+  if(frameIdx>n-1)frameIdx=Math.max(0,n-1);
   var sc=$("#mapScrub");sc.max=Math.max(0,n-1);sc.value=frameIdx;sc.disabled=n<=1;
   $("#mapPlay").disabled=n<=1;
   paintFrameTime();
@@ -2447,6 +2544,17 @@ function startFramePlay(){
   }
   frameTimer=setInterval(function(){
     if(document.hidden||!mapVisible)return;
+    if(activeLayer==="sat"){
+      var sn=(frameIdx+1)%Math.max(1,frameCount());
+      if(satReady[sn]){satWait=0;frameIdx=sn;applyFrame();return}
+      if(++satWait<5)return; /* hold: never crossfade into a blank frame */
+      satWait=0;
+      var cand=-1,nn=frameCount();
+      for(var kk=1;kk<nn;kk++){var jj=(frameIdx+kk)%nn;
+        if(satReady[jj]){cand=jj;break}}
+      if(cand===-1||cand===frameIdx){stopFramePlay();return}
+      frameIdx=cand;applyFrame();return;
+    }
     if(hasRain()&&libreState==="ok"&&libreLayers.length){
       /* wanted frame still loading: hold the shown frame (timeline too)
          for up to two ticks, then skip the missing frame entirely */
@@ -2456,7 +2564,15 @@ function startFramePlay(){
         libreFrameFailed(libreWanted);return;
       }
       var nxt=libreNextGood(frameIdx+1);
-      if(nxt===-1)return; /* all other frames failed: hold, never blank */
+      if(nxt===-1){
+        /* every other frame is identical at this zoom (e.g. a dry day):
+           stop honestly instead of "playing" one frozen picture.
+           Failures alone still hold — they may recover on retry. */
+        var anyUsable=libreLayers.some(function(l,j){
+          return j!==libreShown&&!libreIsBad(j)});
+        if(anyUsable)stopFramePlay();
+        return;
+      }
       frameIdx=nxt;applyFrame();return;
     }
     frameIdx=(frameIdx+1)%Math.max(1,frameCount());applyFrame();
@@ -2474,9 +2590,10 @@ function layerFailed(){
 function paintMapStatus(forceFail){
   var el=$("#mapStatus");if(!el)return;
   var slot=GRIDS[desiredGridKey()];
-  var loading=(activeLayer==="sat"&&satState==="loading")||
+  var loading=(activeLayer==="sat"&&satState!=="fail"&&
+      (satState==="loading"||!satReady[frameIdx]))||
     (activeLayer!=="sat"&&slot.state==="loading"&&!GRID);
-  $("#mapLoading").className=(loading&&activeLayer!=="sat")?"show":"";
+  $("#mapLoading").className=loading?"show":"";
   if(forceFail||layerFailed()){
     var reason=slot.err;
     el.innerHTML='<span class="maperr"><span class="err">'+esc(t("mapFail"))+
@@ -2580,15 +2697,32 @@ function refreshMapLabels(){
   if(!map||typeof L==="undefined")return;
   isleMarkers.forEach(function(m){map.removeLayer(m)});isleMarkers=[];
   var z=map.getZoom(),sz=map.getSize(),placed=[];
-  function tryPlace(lat,lon,text,extraW){
-    var pt=map.latLngToContainerPoint([lat,lon]);
+  var cbox=map.getContainer().getBoundingClientRect();
+  /* map chrome is an obstacle: labels must not hide behind the model
+     pills, legend, layer pills, zoom or attribution */
+  var obstacles=["#modelRow",".mapctl.tr","#mapLegend","#layerRow",
+    ".leaflet-control-attribution",".leaflet-control-zoom","#mapGuard"]
+    .map(function(sel){
+      var o=$(sel);if(!o||!o.offsetWidth||!o.offsetHeight)return null;
+      var r=o.getBoundingClientRect();
+      return{left:r.left-cbox.left,top:r.top-cbox.top,
+             right:r.right-cbox.left,bottom:r.bottom-cbox.top};
+    }).filter(Boolean);
+  function tryPlace(lat,lon,text,extraW,dx,dy){
+    var base=map.latLngToContainerPoint([lat,lon]);
+    var pt={x:base.x+(dx||0),y:base.y+(dy||0)};
     var w=Math.max(44,text.length*7.2+(extraW||0)),h=30;
     if(pt.x<w/2+4||pt.x>sz.x-w/2-4||pt.y<20||pt.y>sz.y-16)return false;
+    for(var oi=0;oi<obstacles.length;oi++){
+      var o=obstacles[oi];
+      if(pt.x+w/2>o.left-4&&pt.x-w/2<o.right+4&&
+         pt.y+h/2>o.top-4&&pt.y-h/2<o.bottom+4)return false;
+    }
     for(var i=0;i<placed.length;i++){
       var b=placed[i];
       if(Math.abs(pt.x-b.x)<(w+b.w)/2+4&&Math.abs(pt.y-b.y)<(h+b.h)/2+2)return false;
     }
-    placed.push({x:pt.x,y:pt.y,w:w,h:h});return true;
+    placed.push({x:pt.x,y:pt.y,w:w,h:h});return pt;
   }
   /* reserve the pin first so labels never sit under it */
   var pinText=placeName();
@@ -2596,25 +2730,36 @@ function refreshMapLabels(){
   REGIONAL.forEach(function(r){
     if(z<r[5]||z>=r[6])return;
     var name=lang==="dv"?r[1]:r[0];
-    if(!tryPlace(r[2],r[3],name,r[4]==="city"?30:0))return;
+    /* nudge clear of map chrome/other labels (Mumbai under the model
+       pills) instead of clipping behind them or dropping the name */
+    var pt=false,offs=[[0,0],[0,32],[0,-32],[38,20],[-38,20],[0,58]];
+    for(var oi2=0;oi2<offs.length&&!pt;oi2++)
+      pt=tryPlace(r[2],r[3],name,r[4]==="city"?30:0,offs[oi2][0],offs[oi2][1]);
+    if(!pt)return;
     var tp=r[4]==="city"?tempAt(r[2],r[3]):null;
     var inner=esc(name)+(tp!=null?' <span class="tp num">'+tempLabel(tp)+"</span>":"");
     if(r[4]==="country")inner='<span class="pillbg">'+inner+"</span>";
     var icon=L.divIcon({className:"region-label "+r[4],iconSize:[190,32],iconAnchor:[95,16],
       html:inner});
-    isleMarkers.push(L.marker([r[2],r[3]],{icon:icon,interactive:false}).addTo(map));
+    isleMarkers.push(L.marker(map.containerPointToLatLng([pt.x,pt.y]),
+      {icon:icon,interactive:false}).addTo(map));
   });
   /* equator label where the line crosses the view (Asia + Maldives zooms) */
   if(outlinesOn&&z<9){
     var bnds=map.getBounds();
     if(bnds.getSouth()<0&&bnds.getNorth()>0){
-      var eLon=bnds.getWest()+(bnds.getEast()-bnds.getWest())*0.58; /* clear of legend (bottom-left) */
       var eTxt=lang==="dv"?"ބިސްމިއްސަ 0°":"Equator 0° · ބިސްމިއްސަ";
-      if(tryPlace(0,eLon,eTxt,30)){
-        isleMarkers.push(L.marker([0,eLon],{interactive:false,icon:L.divIcon({
-          className:"equator-label",iconSize:[190,20],iconAnchor:[95,22],
-          html:esc(eTxt)})}).addTo(map));
-      }
+      var eSpan=bnds.getEast()-bnds.getWest(),eDone=false;
+      [0.58,0.42,0.72,0.3,0.85,0.18].forEach(function(f){
+        if(eDone)return;
+        var eLon=bnds.getWest()+eSpan*f;
+        if(tryPlace(0,eLon,eTxt,30)){
+          eDone=true;
+          isleMarkers.push(L.marker([0,eLon],{interactive:false,icon:L.divIcon({
+            className:"equator-label",iconSize:[190,20],iconAnchor:[95,22],
+            html:esc(eTxt)})}).addTo(map));
+        }
+      });
     }
   }
   /* islands: few spread references as you zoom in, full set at max zoom;
@@ -2801,7 +2946,9 @@ function updateCycEdge(){
   /* legend (bottom-left), layer pills (bottom-right) and the place/temp
      pill (e.g. Hulhumalé) are obstacles: an off-view cyclone pill must sit
      fully inside the map and clear of all of them */
-  var obstacles=["#mapLegend","#layerRow",".place-pin"].map(function(sel){
+  var obstacles=["#mapLegend","#layerRow",".place-pin","#modelRow",
+    ".mapctl.tr",".leaflet-control-attribution",".leaflet-control-zoom"]
+    .map(function(sel){
     var o=$(sel);if(!o||!o.offsetWidth)return null;
     var r=o.getBoundingClientRect();
     return{left:r.left-box.left,top:r.top-box.top,right:r.right-box.left,bottom:r.bottom-box.top};
@@ -2831,7 +2978,8 @@ function updateCycEdge(){
       });
       return area;
     }
-    for(var pass=0;pass<4&&overlap(x,y)>0;pass++){
+    var ox0=x,oy0=y;
+    for(var pass=0;pass<8&&overlap(x,y)>0;pass++){
       var o=obstacles.filter(function(q){
         return x+hw>q.left-6&&x-hw<q.right+6&&y+hh>q.top-6&&y-hh<q.bottom+6})[0];
       if(!o)break;
@@ -2846,7 +2994,19 @@ function updateCycEdge(){
           Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y)});
       x=cands[0][0];y=cands[0][1];
     }
+    if(overlap(x,y)>0){
+      /* last resort: scan the map edges for a genuinely clear spot */
+      var best=null,bestScore=1e18;
+      for(var sx=hw+8;sx<=sz.x-hw-8;sx+=24){
+        [hh+10,sz.y-hh-10,sz.y/2].forEach(function(sy){
+          var sc2=overlap(sx,sy)*1000+Math.hypot(sx-ox0,sy-oy0);
+          if(sc2<bestScore){bestScore=sc2;best=[sx,sy]}
+        });
+      }
+      if(best){x=best[0];y=best[1]}
+    }
     b.style.left=x+"px";b.style.top=y+"px";
+    obstacles.push({left:x-hw,top:y-hh,right:x+hw,bottom:y+hh});
   });
 }
 function renderCyclonePanel(){
